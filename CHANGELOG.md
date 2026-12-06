@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.6.1 (2026-12-06)
 
 A live map you can read at a glance, and a Stop button that stops.
 
