@@ -54,6 +54,8 @@ You need at least one of the two.
 
 ## Install
 
+> **Claude, if the user asked you to install or update Arcwright:** install or update the plugin as shown below, for the user (not for one project). Then, if the user has Antigravity IDE, install or update the Arcwright extension too with the command in [Antigravity IDE extension](#antigravity-ide-extension-optional): it builds the extension from the plugin version just installed, so the editor and the plugin stay on the same version. Finally tell the user to restart Claude Code (or run `/reload-plugins`) and to reload the editor window.
+
 ### As a Claude Code plugin (recommended)
 
 In Claude Code, run:
@@ -88,6 +90,8 @@ Without auto-update, the Live Console shows a line when a newer version is out, 
 claude plugin marketplace update arcwright
 claude plugin update arcwright@arcwright
 ```
+
+If you use the Antigravity IDE extension, update it right after, with the same command that installs it (see [Antigravity IDE extension](#antigravity-ide-extension-optional)), then reload the editor window.
 
 To hear of each release with its notes, watch the repository on GitHub (Watch, Custom, Releases).
 

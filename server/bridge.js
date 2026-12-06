@@ -1291,13 +1291,16 @@ function tokenFile() {
   return process.env.AGB_TOKEN_FILE || path.join(path.dirname(registryFile()), 'console-token');
 }
 // A new key every time the console starts (so a key seen once does not work forever).
+// Only made here: the console saves it once it owns the port (saveConsoleToken), so a
+// second start that finds the port taken never replaces the running console's key.
 function newConsoleToken() {
+  return require('crypto').randomBytes(24).toString('hex');
+}
+function saveConsoleToken(t) {
   const file = tokenFile();
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const t = require('crypto').randomBytes(24).toString('hex');
   writeJson(file, undefined, t);
   try { fs.chmodSync(file, 0o600); } catch { /* not supported */ }
-  return t;
 }
 function readConsoleToken() {
   try { const t = fs.readFileSync(tokenFile(), 'utf8').trim(); return /^[a-f0-9]{48}$/.test(t) ? t : null; } catch { return null; }
@@ -1344,5 +1347,5 @@ module.exports = {
   cancel, setStatus, rollback, startReady, mergeTask, exportTask, recordWorkerCrash, listModels, runWorker, findAgy, trackRecord, trackRecordText, projectTotals, ledgerFile,
   activeLimits, limitFor, limitsText, availableAllowed, limitsFile, userDir, SENSITIVE, cleanChecks,
   paths, readJson, writeJson, readText, loadMeta, listTaskIds, timelineFile, appendTimeline,
-  readConfig, writeConfig, listProjects, registerProject, consoleToken, newConsoleToken, readConsoleToken, tokenFile, trustedEvent, timelineKey, configFile, streamToTimeline, BRIDGE_DIR, SKIP_DIRS,
+  readConfig, writeConfig, listProjects, registerProject, consoleToken, newConsoleToken, saveConsoleToken, readConsoleToken, tokenFile, trustedEvent, timelineKey, configFile, streamToTimeline, BRIDGE_DIR, SKIP_DIRS,
 };

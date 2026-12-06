@@ -71,7 +71,7 @@ async function check(dir, current, { force = false, url = process.env.AGB_UPDATE
 function noticeForClaude(dir, current) {
   const s = status(dir, current);
   if (!s.update_available) return '';
-  return `Note for the user: Arcwright ${s.latest} is available (installed: ${current}). Tell the user once, in one line: in Claude Code, /plugin, then Marketplaces, then arcwright, to update it, and turn on auto-update there so later versions install on their own. What's new: ${RELEASES}`;
+  return `Note for the user: Arcwright ${s.latest} is available (installed: ${current}). Tell the user once, in one line: in Claude Code, /plugin, then Marketplaces, then arcwright, to update it, and turn on auto-update there so later versions install on their own. If they use the Arcwright extension in Antigravity IDE, it must be updated too: after the plugin update, offer to run "node <newest plugin folder>/scripts/package-extension.js --install" (the plugin folder is under ~/.claude/plugins/cache/arcwright/arcwright/), then they reload the editor window. What's new: ${RELEASES}`;
 }
 
 module.exports = { check, status, newer, disabled, noticeForClaude, RELEASES, SOURCE };
