@@ -1144,6 +1144,14 @@ function cancel(projectDir, taskId, by = 'claude') {
   if (m.status === 'running' && (stoppedWorker || !isAlive(m.worker_pid))) {
     m.status = 'cancelled';
     const r = m.runs[m.runs.length - 1]; if (r) r.status = 'cancelled';
+    // The stopped worker never writes its run_end: write it here, so the console, the
+    // map and the IDE extension stop showing the agent at work.
+    const startedAt = r && Date.parse(r.started_at);
+    appendTimeline(projectDir, {
+      actor: 'antigravity', task: taskId, run: m.runs.length, kind: 'run_end', status: 'cancelled',
+      changes: { added: [], modified: [], deleted: [] }, error: 'Stopped by ' + (by === 'user' ? 'you' : 'Claude') + '.',
+      duration: Number.isFinite(startedAt) ? Math.round((Date.now() - startedAt) / 1000) : undefined,
+    });
     delete m.worker_pid; delete m.child_pid; delete m.agy_pid;
     writeJson(p.meta, m);
   }

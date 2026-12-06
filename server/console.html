@@ -208,9 +208,8 @@
   #map .griddot { fill: var(--line-strong); }
   #map [data-node] { cursor: pointer; outline: none; transition: opacity 120ms; }
   #map path[data-k] { transition: opacity 120ms, stroke 120ms; }
-  #map .dragging { cursor: grabbing; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .22)); }
   #map .selring { fill: none; stroke: var(--focus); stroke-width: 2; }
-  #map .card:focus-visible .cardbg, #map .fchip:focus-visible rect:first-child { stroke: var(--focus); stroke-width: 2; }
+  #map .card:focus-visible .cardbg, #map .fchip:focus-visible .fbg, #map .rrow:focus-visible .rrowbg { stroke: var(--focus); stroke-width: 2; }
   #map .cnode:focus-visible .cbg { stroke-width: 3.5; }
   #map .focusing [data-node]:not(.rel), #map .focusing path[data-k]:not(.rel) { opacity: .28; }
   .mapctl { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 2px; padding: 2px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); }
@@ -233,9 +232,12 @@
   .mappop dd { margin: 0; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
   .mappop dd.mono { font-family: var(--mono); font-size: 11.5px; }
   .mappop .sub { margin: 0 0 4px; color: var(--text-3); font-weight: 600; font-size: 12px; }
-  .mappop .files { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 1px; }
+  .mappop .files { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
   .mappop .files li { display: flex; justify-content: space-between; gap: 8px; }
-  .mappop .files button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 0; border: 0; background: none; color: var(--text); font-family: var(--mono); font-size: 11.5px; text-align: left; cursor: pointer; }
+  .mappop .files button { display: flex; min-width: 0; padding: 1px 0; border: 0; background: none; color: var(--text); font-family: var(--mono); font-size: 11.5px; text-align: left; cursor: pointer; white-space: nowrap; }
+  .mappop .files button .d { color: var(--text-3); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  .mappop .files button .b { flex: none; }
+  .mappop .files li { min-width: 0; }
   .mappop .files button:hover { text-decoration: underline; }
   .mappop .files .c { flex: none; color: var(--text-3); font-size: 11.5px; }
   .mappop .acts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -251,46 +253,81 @@
 
   /* svg (colors from the same tokens; edges get their own token so they read in light mode) */
   #map text { font-family: var(--sans); }
-  #map .edge, #map .wire { fill: none; stroke: var(--edge); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+  #map .edge { fill: none; stroke: var(--edge); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
   #map .edge.hot { stroke: var(--agy); stroke-opacity: .85; }
-  #map .wire.hot { stroke: var(--agy); stroke-opacity: 1 !important; }
+  #map .dep { fill: none; stroke: var(--edge); stroke-width: 1.25; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+  #map .dep.ok { stroke: var(--ok); stroke-dasharray: none; stroke-opacity: .7; }
+  #map .live { fill: none; stroke-width: 1.75; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; animation: flow .9s linear infinite; }
+  #map .live.write { stroke: var(--warn); }
+  #map .live.read { stroke: var(--agy); animation-direction: reverse; }
+  #map .share { fill: none; stroke: var(--warn); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
   #map .cbg { fill: var(--surface); stroke: var(--claude); stroke-width: 2; }
   #map .cring { fill: none; stroke: var(--claude); stroke-width: 2; stroke-dasharray: 2 7; opacity: 0; transform-box: fill-box; transform-origin: center; }
   #map .cnode.think .cring { opacity: .8; animation: spin 6s linear infinite; }
-  #map .cname { fill: var(--text); font-size: 14px; font-weight: 600; text-anchor: middle; }
-  #map .crole { fill: var(--text-3); font-size: 12px; text-anchor: middle; }
+  #map .cname { fill: var(--claude); font-size: 14px; font-weight: 700; text-anchor: middle; }
   #map .chead { fill: var(--text); font-size: 13px; font-weight: 600; }
-  #map .ccap { fill: var(--text-2); font-size: 12.5px; text-anchor: middle; }
-  #map .chead + .ccap, #map .chead ~ .ccap { text-anchor: start; }
+  #map .ccap { fill: var(--text-2); font-size: 12px; }
   #map .cardbg { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
-  #map .card.busy .cardbg { stroke: color-mix(in srgb, var(--agy) 60%, var(--line-strong)); }
+  #map .card.busy .cardbg { stroke: color-mix(in srgb, var(--agy) 55%, var(--line-strong)); }
+  #map .card.h-queue .cardbg { stroke-dasharray: 5 4; }
+  #map .card.h-you .cardbg { stroke: color-mix(in srgb, var(--bad) 60%, var(--line-strong)); }
+  #map .rail { fill: var(--text-3); }
+  #map .h-agent .rail, #map .h-checks .rail { fill: var(--agy); }
+  #map .h-claude .rail { fill: var(--claude); }
+  #map .h-you .rail { fill: var(--bad); }
+  #map .h-done .rail { fill: var(--ok); }
+  #map .h-stopped .rail { fill: var(--line-strong); }
   #map .av { fill: color-mix(in srgb, var(--agy) 14%, var(--surface)); stroke: var(--agy); stroke-width: 1.25; }
   #map .avt { fill: var(--agy); font-size: 10.5px; font-weight: 700; text-anchor: middle; letter-spacing: .02em; }
   #map .spin { fill: none; stroke: var(--agy); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 26 120; transform-box: fill-box; transform-origin: center; animation: spin 1.8s linear infinite; }
   #map .nm { fill: var(--text); font-size: 13px; font-weight: 600; }
+  #map .tt { fill: var(--text-3); font-size: 12px; }
   #map .el { fill: var(--text-3); font-size: 12px; text-anchor: end; font-variant-numeric: tabular-nums; }
-  #map .cap { fill: var(--text-2); font-size: 12.5px; }
-  #map .cap.live { fill: var(--text); }
-  #map .mdl { fill: var(--text-3); font-family: var(--mono); font-size: 11px; }
-  #map .mdl .tt { font-family: var(--sans); font-size: 11.5px; }
-  #map .inl { fill: var(--text-3); font-size: 11.5px; }
-  #map .inl .inlf { fill: var(--text-2); font-family: var(--mono); font-size: 11px; }
+  #map .now { fill: var(--text-2); font-size: 12.5px; }
+  #map .now.live { fill: var(--text); }
+  #map .now.err { fill: var(--warn); }
+  #map .now.you { fill: var(--bad); font-weight: 600; }
+  #map .meta { fill: var(--text-3); font-size: 12px; }
+  #map .hold { font-weight: 600; fill: var(--text-2); }
+  #map .hold.h-agent, #map .hold.h-checks { fill: var(--agy); }
+  #map .hold.h-claude { fill: var(--claude); }
+  #map .hold.h-you { fill: var(--bad); }
+  #map .hold.h-done { fill: var(--ok); }
+  #map .fp { fill: var(--text-3); font-size: 11.5px; text-anchor: end; }
+  #map .beat { fill: var(--text-3); opacity: .85; }
+  #map .beat.read { fill: var(--agy); } #map .beat.write { fill: var(--warn); } #map .beat.err { fill: var(--bad); } #map .beat.think { fill: var(--claude); }
   #map .badge circle { stroke: var(--surface); stroke-width: 2; }
   #map .badge path { fill: none; stroke: var(--surface); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #map .badge.ok circle { fill: var(--ok); } #map .badge.warn circle { fill: var(--warn); } #map .badge.bad circle { fill: var(--bad); }
-  #map .fhead { fill: var(--text-3); font-size: 12px; font-weight: 600; }
-  #map .fchip rect:first-child { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
-  #map .fchip.read rect:first-child { stroke: var(--agy); }
-  #map .fchip.write rect:first-child { stroke: var(--warn); fill: var(--tint-warn); }
+  #map .boxbg { fill: color-mix(in srgb, var(--raised) 55%, transparent); stroke: var(--line); stroke-width: 1; }
+  #map .box.read .boxbg { fill: none; stroke-dasharray: 3 3; }
+  #map .boxh { fill: var(--text-2); font-family: var(--mono); font-size: 12px; }
+  #map .box.read .boxh { font-family: var(--sans); fill: var(--text-3); font-weight: 600; }
+  #map .boxn { fill: var(--text-3); font-size: 12px; text-anchor: end; }
+  #map .fbg { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+  #map .fchip.read .fbg { stroke: var(--agy); }
+  #map .fchip.write .fbg, #map .fchip.now .fbg { stroke: var(--warn); fill: var(--tint-warn); }
+  #map .fm { font-family: var(--mono); font-size: 11px; font-weight: 700; fill: var(--warn); }
+  #map .fm.A { fill: var(--ok); } #map .fm.D { fill: var(--bad); } #map .fm.W { fill: var(--agy); }
+  #map .fm.N { fill: var(--text-3); }
   #map .fn { fill: var(--text); font-family: var(--mono); font-size: 12px; }
-  #map .fc { fill: var(--text-3); font-size: 11.5px; text-anchor: end; }
+  #map .rrowbg { fill: transparent; }
+  #map .rrow.now .rrowbg { fill: color-mix(in srgb, var(--agy) 16%, transparent); }
+  #map .rn { fill: var(--text-2); font-family: var(--mono); font-size: 12px; }
+  #map .rrow.now .rn { fill: var(--text); }
+  #map .rmore { fill: var(--text-3); font-size: 11.5px; }
   #map .mini { fill: color-mix(in srgb, var(--agy) 14%, var(--surface)); stroke: color-mix(in srgb, var(--agy) 50%, transparent); }
   #map .minit { fill: var(--agy); font-size: 9.5px; font-weight: 700; text-anchor: middle; }
   #map .pkt rect { fill: var(--surface); stroke-width: 1; }
   #map .pkt text { font-size: 11.5px; font-weight: 600; text-anchor: middle; }
   #map .pkt circle { stroke: var(--bg); stroke-width: 2; }
-  #map .emptyhint { fill: var(--text-3); font-size: 13px; text-anchor: middle; }
-  @media (prefers-reduced-motion: reduce) { #map .spin, #map .cnode.think .cring { animation: none; } }
+  #map .ghost rect { fill: none; stroke: var(--line-strong); stroke-dasharray: 5 4; }
+  #map .emptyhint { fill: var(--text-3); font-size: 12.5px; text-anchor: middle; }
+  .mapsum .needs { border: 0; background: none; padding: 0; color: var(--bad); font: inherit; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+  .mappop dd.you { color: var(--bad); font-weight: 600; }
+  .mappop .files li.more { color: var(--text-3); font-size: 11.5px; }
+  @media (prefers-reduced-motion: reduce) { #map .spin, #map .cnode.think .cring, #map .live { animation: none; } }
   @media (max-width: 860px) { .mapbar, .ticker { padding-left: 16px; padding-right: 16px; } .rbar { width: 70px; } }
 
   /* ---------- transcript blocks ---------- */
@@ -513,7 +550,7 @@
         </div>
       </div>
       <div class="stage" id="stage" tabindex="0" role="group" aria-roledescription="canvas" aria-label="Live map" aria-describedby="map-help">
-        <p class="sr-only" id="map-help">Drag the background or use the arrow keys to move around. Scroll, pinch, or press plus and minus to zoom, and F to fit everything. Drag a card, or focus it and use the arrow keys, to move it. Tab reaches each agent; Enter opens its details.</p>
+        <p class="sr-only" id="map-help">Drag or use the arrow keys to move around. Scroll, pinch, or press plus and minus to zoom, and F to fit everything. A jumps to the next task that needs you. Tab reaches each agent and file; Enter opens its details.</p>
         <svg id="map"></svg>
         <div class="mapctl" id="mapctl" role="toolbar" aria-label="Map view">
           <button type="button" id="mz-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
@@ -521,7 +558,6 @@
           <button type="button" id="mz-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
           <span class="sep" aria-hidden="true"></span>
           <button type="button" id="mz-fit" class="fit" title="Fit to view (F)">Fit</button>
-          <button type="button" id="mz-reset" title="Put every card back in its automatic place" disabled>Reset layout</button>
         </div>
         <div class="mappop" id="mappop" role="dialog" aria-labelledby="mappop-h" hidden></div>
       </div>
@@ -876,12 +912,19 @@
       alert(`${n} file${n === 1 ? "" : "s"} put back.${r.skipped.length ? `\nLeft as they are (edited since the task): ${r.skipped.join(", ")}` : ""}`);
     } catch (e) { alert(e.message); }
   });
-  $("stop").addEventListener("click", async () => {
-    const task = $("stop").dataset.task; if (!task) return;
-    if (!confirm("Stop this agent's current run? Claude will see it as stopped.")) return;
-    try { await api(`/api/cancel?${q()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) }); }
-    catch (e) { alert(e.message); }
-  });
+  // Stop a task's run. The server answers with what it did; anything but "sent" is shown,
+  // and the live state (pushed by the server) takes the button away once the run has ended.
+  async function stopTask(task) {
+    if (!task || !confirm("Stop this agent's current run? Claude will see it as stopped.")) return;
+    const b = $("stop"); const was = b.textContent;
+    b.disabled = true; b.textContent = "Stopping…";
+    try {
+      const r = await api(`/api/cancel?${q()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) });
+      if (r.message && !/^Cancel sent/.test(r.message)) alert(r.message);
+    } catch (e) { alert(e.message); }
+    finally { b.disabled = false; if (b.textContent === "Stopping…") b.textContent = was; renderNow(); }
+  }
+  $("stop").addEventListener("click", () => stopTask($("stop").dataset.task));
 
   // ---------- state: tasks and settings ----------
   function applyState(s) {
@@ -892,6 +935,11 @@
       state.lastStatus.set(t.id, t.status);
     }
     state.tasks = s.tasks; state.config = s.config || {};
+    for (const t of s.tasks) {
+      const a = viz.agents.get(t.id);
+      if (a && a.state === "busy" && t.status !== "running") { a.state = "warn"; a.caption = statusText(t.status); a.badge = "warn"; a.ended = a.ended || new Date().toISOString(); a.active = null; vizSchedule(); }
+    }
+    if (viz.on) vizHeader();
     renderTasks(); renderConfig(); renderHead(); renderStats(); renderDocs(); renderNow(); renderPlan();
   }
 
@@ -1565,39 +1613,80 @@
   }
 
   // ---------- live map ----------
-  // Claude conducts on the left. Each agent at work is a card in the middle,
-  // named by the role Claude gave it, with its model, its current step and its clock.
-  // Files sit on the right, wired to every agent that touched them (recent wires bright).
-  // Messages travel Claude <-> agent; reads and edits travel agent <-> file.
+  // The map answers one question at a glance: whose move is it on each task, and does
+  // anything need you? Claude heads a spine on the left. Each task is a lane: its agent's
+  // card, then the files it edited, grouped by folder (base names only), and one summary
+  // of what it only read. A task waits under the tasks it depends on. One live wire runs
+  // from a working agent to the file it is touching now; messages travel the spine.
   // Data (vizApply) is kept apart from drawing (vizRender), and packets fly on their own
   // layer along private copies of their path, so redraws never cut a packet short.
   const NS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs || {}) n.setAttribute(k, attrs[k]); if (parent) parent.append(n); return n; };
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const MAX_FILES = 30, MAX_AGENTS = 10, FADE_MS = 20000, MAX_PACKETS = 12;
+  const MAX_AGENTS = 10, MAX_PACKETS = 12, BEATS = 40, MAX_SHARED = 5;
   const COLORS = {};
-  const readColors = () => { const s = getComputedStyle(document.documentElement); for (const k of ["claude", "agy", "ok", "warn", "bad"]) COLORS[k] = s.getPropertyValue(`--${k}`).trim(); };
+  const FONTS = {};
+  const readColors = () => {
+    const s = getComputedStyle(document.documentElement);
+    for (const k of ["claude", "agy", "ok", "warn", "bad"]) COLORS[k] = s.getPropertyValue(`--${k}`).trim();
+    FONTS.mono = `12px ${s.getPropertyValue("--mono").trim()}`;
+    FONTS.sans = `12px ${s.getPropertyValue("--sans").trim()}`;
+    FONTS.sansB = `600 13px ${s.getPropertyValue("--sans").trim()}`;
+    widths.clear();
+  };
+  // Real text widths (measured once, cached), so labels are cut where they really overflow.
+  const widths = new Map();
+  const meas = document.createElement("canvas").getContext("2d");
+  const tw = (text, font) => {
+    const k = `${font}|${text}`;
+    let w = widths.get(k);
+    if (w === undefined) { meas.font = font; w = meas.measureText(text).width; if (widths.size > 4000) widths.clear(); widths.set(k, w); }
+    return w;
+  };
+  // Cut in the middle and keep the end, where file names differ: "PointCloudLo…ader.cs".
+  function midFit(s, max, font) {
+    if (!s || tw(s, font) <= max) return s || "";
+    const dot = s.lastIndexOf("."), tail = s.slice(Math.max(0, (dot > 0 ? dot : s.length) - 4));
+    let lo = 0, hi = s.length - tail.length;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tw(`${s.slice(0, m)}…${tail}`, font) <= max) lo = m; else hi = m - 1; }
+    return lo ? `${s.slice(0, lo)}…${tail}` : midEnd(tail, max, font);
+  }
+  function midEnd(s, max, font) { let i = 0; while (i < s.length && tw(`…${s.slice(i)}`, font) > max) i++; return `…${s.slice(i)}`; }
+  // Folder labels keep their last segments: "…/Plugin/Cad/".
+  function leftFit(s, max, font) {
+    if (tw(s, font) <= max) return s;
+    const parts = s.split("/");
+    for (let i = 1; i < parts.length; i++) { const t = `…/${parts.slice(i).join("/")}`; if (tw(t, font) <= max) return t; }
+    return midEnd(s, max, font);
+  }
+  const endFit = (s, max, font) => {
+    if (!s || tw(s, font) <= max) return s || "";
+    let lo = 0, hi = s.length;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tw(`${s.slice(0, m)}…`, font) <= max) lo = m; else hi = m - 1; }
+    return `${s.slice(0, lo)}…`;
+  };
   readColors();
-  window.addEventListener("agb-theme", () => { readColors(); vizSchedule(); });
+  window.addEventListener("agb-theme", () => { readColors(); viz.sig = null; vizSchedule(); });
 
   const viz = {
     on: false, booted: false, scope: [], agents: new Map(), files: new Map(), ticker: [], t0: null,
     claude: { state: "", caption: "Waiting", badge: null }, replay: null, speed: 4,
     sent: new Set(), queues: new Map(), hot: new Map(), flying: 0, L: null, g: null, frame: 0,
     cam: { x: 0, y: 0, k: 1, auto: true, follow: null }, fitKey: null, gesture: false,
-    user: { pinned: false, claude: null, agents: new Map(), files: new Map() },
-    sel: null, hover: null, drag: null, paths: new Map(),
+    sel: null, hover: null, paths: new Map(), sig: null, wmax: 0,
   };
   const trunc = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s || "");
   const taskOf = (id) => state.tasks.find((t) => t.id === id);
-  const initials = (name) => (name === "Antigravity" ? "AG" : name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase()) || "AG";
+  const initials = (name) => (name === "Antigravity" ? "AG" : name.split(/[\s-]+/).filter((w) => /^[\p{L}\p{N}]/u.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase()) || "AG";
   const modelName = (m) => (!m || m === "default" ? "Antigravity default" : m);
+  const baseName = (p) => p.split("/").pop();
+  const dirName = (p) => { const i = p.lastIndexOf("/"); return i < 0 ? "" : p.slice(0, i); };
 
   function agentFor(task, ev) {
     let a = viz.agents.get(task);
     const t = taskOf(task);
     if (!a) {
-      a = { task, name: "Antigravity", model: null, state: "idle", caption: "Waiting for a task", since: null, ended: null, badge: null };
+      a = { task, name: "Antigravity", model: null, state: "idle", caption: "Waiting for a task", since: null, ended: null, badge: null, beats: [], run: 0, fixes: 0, active: null, err: false };
       viz.agents.set(task, a);
     }
     const name = (ev && ev.agent) || (t && t.agent);
@@ -1607,92 +1696,196 @@
     a.ini = initials(a.name);
     return a;
   }
-  const agentsShown = () => [...viz.agents.values()].sort((x, y) => x.task.localeCompare(y.task)).slice(-MAX_AGENTS);
+  // How deep a task sits in its plan: tasks wait under (and a step right of) what they depend on.
+  function depthOf(task, seen = new Set()) {
+    const t = taskOf(task); if (!t || !t.depends_on || !t.depends_on.length || seen.has(task)) return 0;
+    seen.add(task);
+    return 1 + Math.max(...t.depends_on.map((d) => depthOf(d, seen)));
+  }
+  const agentsShown = () => [...viz.agents.values()]
+    .sort((x, y) => x.task.localeCompare(y.task)).slice(-MAX_AGENTS)
+    .map((a) => ({ a, d: depthOf(a.task) }))
+    .sort((p, q) => p.d - q.d || p.a.task.localeCompare(q.a.task)).map((p) => p.a);
+
+  // Whose move it is. Strong colour is kept for what needs you.
+  const HOLDER = {
+    agent: "Agent working", queue: "Waiting", checks: "Checks running", claude: "With Claude",
+    you: "Needs you", done: "Done", stopped: "Stopped", idle: "Assigned",
+  };
+  function holderOf(a) {
+    const t = taskOf(a.task), s = t ? t.status : a.state === "busy" ? "running" : "";
+    if (a.conflict) return { h: "you", why: `Merge stopped on ${plural(a.conflict, "conflict")}` };
+    if (a.markers) return { h: "you", why: `${plural(a.markers, "file")} left with conflict markers` };
+    if (a.startError) return { h: "you", why: "Could not start" };
+    if (s === "failed") return { h: "you", why: a.limit ? "Usage limit reached" : "Failed" };
+    if (a.limit && s !== "running") return { h: "you", why: "Usage limit reached" };
+    if (s === "running") return a.checking ? { h: "checks" } : a.waitingFor ? { h: "queue", why: `Waiting for ${a.waitingFor}` } : { h: "agent" };
+    if (s === "queued" || s === "created") return { h: "queue", why: t && t.depends_on && t.depends_on.length ? `Waits for ${t.depends_on.join(", ")}` : null };
+    if (s === "awaiting_review") return { h: "claude", why: a.denied ? "In review, a command was refused" : "In review" };
+    if (s === "changes_requested") return { h: "claude", why: "Changes requested" };
+    if (s === "approved") return { h: "done", why: t && t.merged ? "Approved and merged" : "Approved" };
+    if (s === "cancelled" || s === "reverted") return { h: "stopped", why: statusText(s) };
+    return { h: a.state === "busy" ? "agent" : "idle" };
+  }
 
   // ---------- geometry ----------
-  // Wide screens draw in a fixed world that the camera pans and zooms; positions the
-  // user dragged override the automatic layout, and new nodes are placed clear of them.
-  // Narrow screens stack the cards and keep pan and zoom, without dragging.
-  const WORLD_W = 1120, GAP = 98, CH = 66, CW = 250, FW = 250, SLOT = 36;
+  // Lanes stacked top to bottom (in plan order), each with its card and its files packed
+  // to the shape of the screen, so fitting the map never shrinks it to a sliver.
+  // Positions follow from the data alone: the same tasks and files always land in the
+  // same places, and nothing is dragged out of place.
+  const CW = 284, CH = 108, GUT = 48, LANE_GAP = 26, INDENT = 26, SPINE = 26, CARD_X = 64;
+  const CHIP_W = 188, CHIP_H = 24, CG = 4, PAD = 10, HEAD = 26;
+  function laneFiles(task) {
+    const edited = [], read = [];
+    for (const f of viz.files.values()) {
+      const b = f.by.get(task); if (!b) continue;
+      if (b.edits || b.mark || b.writing) edited.push(f); else read.push(f);
+    }
+    return { edited, read: read.sort((x, y) => y.by.get(task).at - x.by.get(task).at) };
+  }
+  function clusterSize(n) {
+    const cols = Math.min(3, Math.max(1, Math.ceil(Math.sqrt(n / 4))));
+    const rows = Math.ceil(n / cols);
+    return { cols, w: cols * (CHIP_W + CG) - CG + 2 * PAD, h: HEAD + rows * (CHIP_H + CG) - CG + PAD };
+  }
+  const READ_ROWS = 3;
   function vizLayout() {
     const svg = $("map");
     const sw = svg.clientWidth || 800;
+    const { vw, vh } = stageSize();
     const agents = agentsShown();
-    const n = Math.max(1, agents.length);
+    const C = { x: SPINE, y: 26, r: 20 };
     if (sw < 640) {
-      const C = { x: 38, y: 34, r: 22 };
-      const cw = sw - 72, ch = 78, gap = 12;
-      const pos = new Map(agents.map((a, i) => [a.task, { x: 60, y: 80 + i * (ch + gap), w: cw, h: ch }]));
-      return { w: sw, h: 80 + n * (ch + gap), narrow: true, C, pos, cw, ch, files: [], fpos: new Map() };
+      const cw = Math.max(220, sw - 96), gap = 14;
+      const pos = new Map(agents.map((a, i) => [a.task, { x: CARD_X, y: 78 + i * (CH + gap), w: cw, h: CH }]));
+      return { w: sw, h: 78 + agents.length * (CH + gap), narrow: true, C, pos, items: [], fpos: new Map(), rpos: new Map(), lanes: [], prefix: "" };
     }
-    const files = filesShown();
-    const h = Math.max(420, n * GAP + 40, files.length * SLOT + 80);
-    const mid = h / 2, top = mid - (GAP * n) / 2;
-    const U = viz.user;
-    const C = U.claude ? { x: U.claude.x, y: U.claude.y, r: 36 } : { x: 110, y: mid, r: 36 };
-    const ax = 300, fx = ax + CW + 160;
-    const ftop = mid - (files.length * SLOT) / 2;
-    if (!U.pinned) {
-      const pos = new Map(agents.map((a, i) => [a.task, { x: ax, y: top + GAP * i + (GAP - CH) / 2, w: CW, h: CH }]));
-      const fpos = new Map(files.map((f, i) => [f.name, { x: fx, y: ftop + i * SLOT, w: FW, h: 28 }]));
-      return { w: WORLD_W, h, narrow: false, C, pos, cw: CW, ch: CH, fx, fw: FW, slot: SLOT, mid, ftop, files, fpos };
+    // Shorter folder names: drop the folders every file has in common.
+    const all = [...viz.files.values()].filter((f) => agents.some((a) => f.by.has(a.task))).map((f) => dirName(f.name).split("/").filter(Boolean));
+    let prefix = all.length ? all[0] : [];
+    for (const d of all) { let i = 0; while (i < prefix.length && i < d.length && prefix[i] === d[i]) i++; prefix = prefix.slice(0, i); }
+    if (all.length && all.every((d) => d.length === prefix.length)) prefix = prefix.slice(0, -1);
+    const pre = prefix.length ? `${prefix.join("/")}/` : "";
+    const rel = (dir) => (dir + "/").startsWith(pre) ? dir.slice(pre.length) : dir;
+
+    // A file edited by more than one task lives with the first of them (in lane order).
+    const owner = new Map();
+    for (const a of agents) for (const f of laneFiles(a.task).edited) if (!owner.has(f.name)) owner.set(f.name, a.task);
+    const maxIndent = Math.min(4, Math.max(0, ...agents.map((a) => depthOf(a.task)))) * INDENT;
+    const FX = CARD_X + maxIndent + CW + GUT;
+
+    // Each lane's boxes: one per folder of edited files, then the read summary.
+    const plans = agents.map((a) => {
+      const { edited, read } = laneFiles(a.task);
+      const mine = edited.filter((f) => owner.get(f.name) === a.task);
+      let groups = new Map();
+      for (const f of mine) { const k = rel(dirName(f.name)); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); }
+      if (groups.size > 8) { // too many folders: group by their first two levels
+        const g2 = new Map();
+        for (const [k, fs] of groups) { const k2 = k.split("/").slice(0, 2).join("/"); if (!g2.has(k2)) g2.set(k2, []); g2.get(k2).push(...fs); }
+        groups = g2;
+      }
+      const boxes = [...groups].sort(([x], [y]) => x.localeCompare(y)).map(([k, fs]) => {
+        fs.sort((x, y) => baseName(x.name).localeCompare(baseName(y.name)));
+        return { kind: "dir", key: k, label: k || (prefix.length ? prefix[prefix.length - 1] : "Project root"), files: fs, ...clusterSize(fs.length) };
+      });
+      const readOnly = read.filter((f) => !owner.has(f.name));
+      if (readOnly.length) {
+        const rows = Math.min(READ_ROWS, readOnly.length) + (readOnly.length > READ_ROWS ? 1 : 0);
+        boxes.push({ kind: "read", key: "read", label: "Read only", files: readOnly, cols: 1, w: CHIP_W + 2 * PAD, h: HEAD + rows * (CHIP_H - 4) + PAD });
+      }
+      return { a, boxes };
+    });
+
+    // How wide the file area may grow: the width (in columns of boxes) whose whole map is
+    // closest to the shape of the stage, so fitting it keeps text readable. Kept steady
+    // while files come in, so the map does not reflow at every step.
+    const widest = Math.max(CHIP_W + 2 * PAD, ...plans.flatMap((p) => p.boxes.map((b) => b.w)));
+    const packH = (W) => plans.reduce((sum, p) => {
+      let x = 0, rowY = 0, rowH = 0;
+      for (const b of p.boxes) { if (x > 0 && x + b.w > W) { x = 0; rowY += rowH + 16; rowH = 0; } x += b.w + 16; rowH = Math.max(rowH, b.h); }
+      return sum + Math.max(CH, rowY + rowH) + LANE_GAP;
+    }, 78);
+    const aspect = Math.max(0.6, Math.min(3, (vw || 1200) / Math.max(240, vh || 600)));
+    const step = CHIP_W + 2 * PAD + 16;
+    let best = widest, score = Infinity;
+    for (let k = 1; k <= 8; k++) {
+      const W = Math.max(widest, k * step - 16);
+      const sc = Math.abs(Math.log((FX + W) / packH(W) / aspect));
+      if (sc < score - 0.02) { score = sc; best = W; }
     }
-    // The user arranged the map. Only nodes on the map now count as taken (not saved
-    // positions of tasks that left it). A new node goes under its own column's lowest
-    // node, clear of the others, and is saved there at once, so it never drifts and can
-    // be dragged like the rest.
-    const taken = [];
-    const hit = (r) => taken.some((t) => r.x < t.x + t.w && r.x + r.w > t.x && r.y < t.y + t.h && r.y + r.h > t.y);
-    const pos = new Map(), fpos = new Map();
-    for (const a of agents) { const u = U.agents.get(a.task); if (u) { const r = { x: u.x, y: u.y, w: CW, h: CH }; pos.set(a.task, r); taken.push(r); } }
-    for (const f of files) { const u = U.files.get(f.name); if (u) { const r = { x: u.x, y: u.y, w: FW, h: 28 }; fpos.set(f.name, r); taken.push(r); } }
-    const place = (list, w, h, step, dx, dy) => {
-      const col = [...list.values()];
-      const r = col.length
-        ? { x: Math.min(...col.map((p) => p.x)), y: Math.max(...col.map((p) => p.y)) + step, w, h }
-        : { x: dx, y: dy, w, h };
-      for (let i = 0; i < 60 && hit(r); i++) r.y += step;
-      taken.push(r);
-      return r;
-    };
-    agents.forEach((a, i) => {
-      if (pos.has(a.task)) return;
-      const r = place(pos, CW, CH, GAP, ax, top + GAP * i + (GAP - CH) / 2);
-      pos.set(a.task, r); U.agents.set(a.task, { x: r.x, y: r.y }); viz.layoutDirty = true;
-    });
-    files.forEach((f, i) => {
-      if (fpos.has(f.name)) return;
-      const r = place(fpos, FW, 28, SLOT, fx, ftop + i * SLOT);
-      fpos.set(f.name, r); U.files.set(f.name, { x: r.x, y: r.y }); viz.layoutDirty = true;
-    });
-    if (!U.claude) U.claude = { x: C.x, y: C.y };
-    return { w: WORLD_W, h, narrow: false, C, pos, cw: CW, ch: CH, fx, fw: FW, slot: SLOT, mid, ftop, files, fpos };
+    if (!viz.wmax || viz.wmax < widest || Math.abs(best - viz.wmax) / viz.wmax > 0.3) viz.wmax = best;
+    const W = viz.wmax;
+
+    const pos = new Map(), fpos = new Map(), rpos = new Map(), items = [], lanes = [];
+    let y = 78;
+    for (const { a, boxes } of plans) {
+      const d = Math.min(4, depthOf(a.task));
+      const P = { x: CARD_X + d * INDENT, y, w: CW, h: CH };
+      pos.set(a.task, P);
+      let x = 0, rowY = 0, rowH = 0;
+      for (const b of boxes) {
+        if (x > 0 && x + b.w > W) { x = 0; rowY += rowH + 16; rowH = 0; }
+        b.x = FX + x; b.y = y + rowY; b.task = a.task;
+        x += b.w + 16; rowH = Math.max(rowH, b.h);
+        items.push(b);
+        if (b.kind === "read") rpos.set(a.task, b);
+        else b.files.forEach((f, i) => {
+          const c = i % b.cols, r = Math.floor(i / b.cols);
+          fpos.set(f.name, { x: b.x + PAD + c * (CHIP_W + CG), y: b.y + HEAD + r * (CHIP_H + CG), w: CHIP_W, h: CHIP_H, box: b });
+        });
+      }
+      const h = Math.max(CH, rowY + rowH);
+      lanes.push({ task: a.task, y, h });
+      y += h + LANE_GAP;
+    }
+    return { w: FX + W, h: y, narrow: false, C, pos, items, fpos, rpos, lanes, FX, prefix: pre, owner };
   }
-  // Curves leave the side of a box that faces the other box, so wires stay right
-  // wherever the user drags things.
-  function curve(sx, sy, ex, ey, dir) {
-    const off = Math.max(40, Math.abs(ex - sx) * 0.45) * dir;
-    return `M${sx},${sy} C${sx + off},${sy} ${ex - off},${ey} ${ex},${ey}`;
-  }
-  function boxLink(a, b) {
-    const dir = b.x + b.w / 2 >= a.x + a.w / 2 ? 1 : -1;
-    return curve(dir > 0 ? a.x + a.w : a.x, a.y + a.h / 2, dir > 0 ? b.x : b.x + b.w, b.y + b.h / 2, dir);
-  }
+  // Claude's spine: down the left side, then a short stub into each card.
   function channelD(L, P) {
-    if (L.narrow) { const sx = L.C.x, sy = L.C.y + L.C.r; return `M${sx},${sy} V${P.y + P.h / 2 - 8} Q${sx},${P.y + P.h / 2} ${sx + 8},${P.y + P.h / 2} H${P.x}`; }
-    const C = L.C, dir = P.x + P.w / 2 >= C.x ? 1 : -1;
-    const ex = dir > 0 ? P.x : P.x + P.w, ey = P.y + P.h / 2;
-    const ang = Math.atan2(ey - C.y, ex - C.x);
-    return curve(C.x + C.r * Math.cos(ang), C.y + C.r * Math.sin(ang), ex, ey, dir);
+    const sx = L.C.x, sy = L.C.y + L.C.r, my = P.y + 30;
+    return `M${sx},${sy} V${my - 8} Q${sx},${my} ${sx + 8},${my} H${P.x}`;
   }
-  function filesShown() {
-    const onMap = new Set(agentsShown().map((a) => a.task));
-    return [...viz.files.values()].filter((f) => [...f.by.keys()].some((t) => onMap.has(t))).sort((x, y) => x.at - y.at).slice(-MAX_FILES);
+  // An orthogonal path through the given points, with rounded corners.
+  function ortho(pts, r = 7) {
+    const p = pts.filter((q, i) => !i || q[0] !== pts[i - 1][0] || q[1] !== pts[i - 1][1]);
+    let d = `M${p[0][0]},${p[0][1]}`;
+    for (let i = 1; i < p.length - 1; i++) {
+      const [ax, ay] = p[i - 1], [bx, by] = p[i], [cx, cy] = p[i + 1];
+      const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by);
+      const rr = Math.min(r, l1 / 2, l2 / 2);
+      if (!rr) { d += ` L${bx},${by}`; continue; }
+      d += ` L${bx - ((bx - ax) / l1) * rr},${by - ((by - ay) / l1) * rr} Q${bx},${by} ${bx + ((cx - bx) / l2) * rr},${by + ((cy - by) / l2) * rr}`;
+    }
+    const q = p[p.length - 1];
+    return `${d} L${q[0]},${q[1]}`;
+  }
+  // From a card's right side to a file (or a whole box): down the gutter, then along the
+  // gap above the file's box and down the gap beside it, so it never crosses another box.
+  function gutterD(P, T, L, box) {
+    const sx = P.x + P.w, sy = P.y + 30, gx = L.FX - 18, ex = T.x, ey = box === T ? T.y + 13 : T.y + T.h / 2;
+    if (!box || box.x <= L.FX + 1) return ortho([[sx, sy], [gx, sy], [gx, ey], [ex, ey]]);
+    const gy = box.y - 8, bx = box.x - 8;
+    return ortho([[sx, sy], [gx, sy], [gx, gy], [bx, gy], [bx, ey], [ex, ey]]);
+  }
+  // From the task it waits for to the waiting task, in a lane of its own left of the cards.
+  function depD(B, P) {
+    const gx = CARD_X - 16, sy = B.y + B.h - 26, ey = P.y + P.h - 30;
+    return ortho([[B.x, sy], [gx, sy], [gx, ey], [P.x, ey]]);
   }
 
   // ---------- drawing (static layer only) ----------
   function vizSchedule() { if (!viz.on || viz.frame) return; viz.frame = requestAnimationFrame(() => { viz.frame = 0; vizRender(); }); }
   const count = (b) => (b.edits ? `${b.edits} edit${b.edits > 1 ? "s" : ""}` : b.reads ? `${b.reads} read${b.reads > 1 ? "s" : ""}` : "in use");
+  // Everything the static layer shows: when it has not changed, the frame is skipped.
+  function renderSig() {
+    const { vw, vh } = stageSize();
+    const parts = [vw, vh, viz.sel, viz.replay ? viz.replay.now : "", viz.claude.state, viz.claude.caption, viz.claude.badge, state.tasks.map((t) => `${t.id}:${t.status}:${t.merged || ""}:${(t.depends_on || []).join(",")}`).join(";")];
+    for (const a of viz.agents.values()) parts.push(a.task, a.name, a.title, a.state, a.caption, a.model, a.since, a.ended, a.badge, a.run, a.fixes, a.err, a.checking, a.waitingFor, a.conflict, a.markers, a.limit ? 1 : 0, a.denied ? 1 : 0, a.active ? `${a.active.name}|${a.active.writes}` : "", a.beats.join(""));
+    for (const f of viz.files.values()) { parts.push(f.name, f.flash || ""); for (const [t, b] of f.by) parts.push(t, b.edits, b.reads, b.mark || "", b.writing ? 1 : 0); }
+    return parts.join("\u0001");
+  }
+  const MARK = { A: "Added", M: "Modified", D: "Deleted", "•": "Being written", "–": "Not written" };
   function vizRender() {
     if (!viz.on) return;
     const svg = $("map");
@@ -1704,8 +1897,12 @@
       sv("rect", { class: "grid", x: 0, y: 0, width: "100%", height: "100%", fill: "url(#mapgrid)" }, svg);
       const cam = sv("g", { class: "cam" }, svg);
       viz.g = { stat: sv("g", {}, cam), pkts: sv("g", {}, cam), cam, pat, dot };
+      viz.sig = null;
       camApply();
     }
+    const sig = renderSig();
+    if (sig === viz.sig && viz.L) { vizAutoCam(); popRefresh(); ctlSync(); return; }
+    viz.sig = sig;
     // Every render replaces the nodes: remember which one had keyboard focus.
     const ae = document.activeElement;
     const focused = ae && svg.contains(ae) ? ae.closest("[data-node]")?.dataset.node : null;
@@ -1713,109 +1910,152 @@
     const L = vizLayout(); viz.L = L;
     const agents = agentsShown();
     const now = Date.now();
-    const edges = sv("g", {}, S), wires = sv("g", {}, S), nodes = sv("g", {}, S);
+    const boxes = sv("g", {}, S), edges = sv("g", {}, S), nodes = sv("g", {}, S);
     const nodeAttrs = (id, label, extra) => ({ "data-node": id, tabindex: 0, role: "button", "aria-label": label, ...extra });
+    viz.paths.clear();
 
-    // Claude
-    const cg = sv("g", { class: `cnode ${viz.claude.state}${viz.drag === "c" ? " dragging" : ""}`, "data-node": "c", role: "img", "aria-label": "Claude, the architect" }, nodes);
-    sv("circle", { class: "cring", cx: L.C.x, cy: L.C.y, r: L.C.r + 7 }, cg);
+    // Claude, heading the spine
+    const cg = sv("g", { class: `cnode ${viz.claude.state}`, "data-node": "c", role: "img", "aria-label": `Claude, the architect: ${viz.claude.caption}` }, nodes);
+    sv("circle", { class: "cring", cx: L.C.x, cy: L.C.y, r: L.C.r + 6 }, cg);
     sv("circle", { class: "cbg", cx: L.C.x, cy: L.C.y, r: L.C.r }, cg);
-    if (L.narrow) {
-      sv("text", { class: "cname", x: L.C.x, y: L.C.y + 4 }, cg).textContent = "C";
-      sv("text", { class: "chead", x: L.C.x + L.C.r + 12, y: L.C.y - 3 }, cg).textContent = "Claude, architect";
-      sv("text", { class: "ccap", x: L.C.x + L.C.r + 12, y: L.C.y + 14 }, cg).textContent = trunc(viz.claude.caption, Math.floor((L.w - 90) / 7));
-    } else {
-      sv("text", { class: "cname", x: L.C.x, y: L.C.y + 2 }, cg).textContent = "Claude";
-      sv("text", { class: "crole", x: L.C.x, y: L.C.y + 18 }, cg).textContent = "architect";
-      sv("text", { class: "ccap", x: L.C.x, y: L.C.y + L.C.r + 26 }, cg).textContent = trunc(viz.claude.caption, 30);
-    }
+    sv("text", { class: "cname", x: L.C.x, y: L.C.y + 4.5 }, cg).textContent = "C";
+    sv("text", { class: "chead", x: L.C.x + L.C.r + 14, y: L.C.y - 3 }, cg).textContent = "Claude";
+    sv("text", { class: "ccap", x: L.C.x + L.C.r + 14, y: L.C.y + 14 }, cg).textContent = endFit(viz.claude.caption, 420, FONTS.sans);
     if (viz.claude.badge) badge(cg, L.C.x + L.C.r * 0.72, L.C.y - L.C.r * 0.72, viz.claude.badge);
 
-    // agents and their channels
-    agents.forEach((a) => {
+    // dependency edges, under everything else
+    const shown = new Set(agents.map((a) => a.task));
+    for (const a of agents) {
+      const t = taskOf(a.task); if (!t || !t.depends_on) continue;
+      for (const d of t.depends_on) {
+        const B = L.pos.get(d), P = L.pos.get(a.task); if (!B || !P || !shown.has(d)) continue;
+        const dt = taskOf(d), key = `d:${a.task}:${d}`;
+        sv("path", { class: `dep${dt && dt.status === "approved" ? " ok" : ""}`, d: depD(B, P), "data-k": key }, edges);
+      }
+    }
+
+    // folder boxes and their files
+    if (!L.narrow) for (const b of L.items) {
+      const id = b.kind === "read" ? `r:${b.task}` : `g:${b.task}:${b.key}`;
+      const n = b.files.length;
+      const label = b.kind === "read" ? `Read only, ${plural(n, "file")}` : `${b.label}, ${plural(n, "file")} edited`;
+      const g = sv("g", { class: `box ${b.kind}`, transform: `translate(${b.x},${b.y})`, "data-node": id, "data-task": b.task, role: "group", "aria-label": label }, boxes);
+      sv("rect", { class: "boxbg", width: b.w, height: b.h, rx: 9 }, g);
+      const cnt = b.kind === "read" ? String(n) : `${n}`;
+      const head = b.kind === "read" ? "Read only" : `${b.label}/`;
+      sv("text", { class: "boxh", x: PAD, y: 17 }, g).textContent = b.kind === "read" ? head : leftFit(head, b.w - 2 * PAD - tw(cnt, FONTS.sans) - 10, FONTS.mono);
+      sv("text", { class: "boxn", x: b.w - PAD, y: 17 }, g).textContent = cnt;
+      if (b.kind === "read") {
+        const a = viz.agents.get(b.task);
+        const act = a && a.state === "busy" && a.active && !a.active.writes ? a.active.name : null;
+        const list = act && b.files.some((f) => f.name === act) ? [b.files.find((f) => f.name === act), ...b.files.filter((f) => f.name !== act)] : b.files;
+        list.slice(0, READ_ROWS).forEach((f, i) => {
+          const fy = HEAD + i * (CHIP_H - 4);
+          const r = sv("g", { class: `rrow${f.name === act ? " now" : ""}`, transform: `translate(${PAD},${fy})`, ...nodeAttrs(`f:${f.name}`, `${f.name}, read. Press Enter to open.`) }, g);
+          sv("rect", { class: "rrowbg", x: -4, y: 0, width: CHIP_W + 8, height: CHIP_H - 4, rx: 4 }, r);
+          sv("text", { class: "rn", x: 0, y: 14 }, r).textContent = midFit(baseName(f.name), CHIP_W - 4, FONTS.mono);
+        });
+        if (n > READ_ROWS) sv("text", { class: "rmore", x: PAD, y: HEAD + READ_ROWS * (CHIP_H - 4) + 13 }, g).textContent = `and ${n - READ_ROWS} more`;
+      }
+    }
+    if (!L.narrow) for (const [name, F] of L.fpos) {
+      const f = viz.files.get(name); if (!f) continue;
+      const owners = [...f.by].filter(([, b]) => b.edits || b.mark || b.writing).map(([t]) => t);
+      const writingNow = owners.some((t) => { const ag = viz.agents.get(t); return ag && ag.active && ag.active.writes && ag.active.name === f.name; });
+      const mark = owners.map((t) => f.by.get(t).mark).find(Boolean) || (writingNow ? "•" : owners.every((t) => !f.by.get(t).edits) ? "–" : "M");
+      const live = owners.some((t) => { const a = viz.agents.get(t); return a && a.state === "busy" && a.active && a.active.name === name; });
+      const g = sv("g", { class: `fchip${f.flash ? ` ${f.flash}` : ""}${live ? " now" : ""}`, transform: `translate(${F.x},${F.y})`, ...nodeAttrs(`f:${name}`, `${name}, ${MARK[mark] || "edited"}${owners.length > 1 ? `, by ${owners.length} agents` : ""}. Press Enter to open.`, { "data-by": owners.join("|") }) }, nodes);
+      sv("rect", { class: "fbg", width: F.w, height: F.h, rx: 5 }, g);
+      sv("text", { class: `fm ${mark === "•" ? "W" : mark === "–" ? "N" : mark}`, x: 9, y: 16 }, g).textContent = mark;
+      const minis = owners.length > 1 ? owners.map((t) => viz.agents.get(t)).filter(Boolean) : [];
+      const room = F.w - 26 - 8 - minis.length * 20;
+      sv("text", { class: "fn", x: 24, y: 16 }, g).textContent = midFit(baseName(name), room, FONTS.mono);
+      minis.forEach((a, k) => {
+        const bx = F.w - 6 - (minis.length - k) * 20;
+        sv("rect", { class: "mini", x: bx, y: 4, width: 18, height: 16, rx: 4 }, g);
+        sv("text", { class: "minit", x: bx + 9, y: 15.5 }, g).textContent = a.ini;
+      });
+    }
+
+    // agents, their stub on the spine, and their one live wire
+    let shared = 0;
+    for (const a of agents) {
       const P = L.pos.get(a.task);
       const key = `c:${a.task}`;
       a.chanD = channelD(L, P);
       viz.paths.set(key, a.chanD);
       sv("path", { class: `edge${viz.hot.get(key) ? " hot" : ""}`, d: a.chanD, "data-k": key }, edges);
-      const id = `a:${a.task}`;
-      const label = `${a.name}, ${a.title}. Model ${modelName(a.model)}. Press Enter for details.`;
-      const g = sv("g", { class: `card ${a.state}${viz.drag === id ? " dragging" : ""}${viz.sel === a.task ? " selected" : ""}`, transform: `translate(${P.x},${P.y})`, ...nodeAttrs(id, label, { "aria-haspopup": "dialog", "aria-expanded": String(viz.sel === a.task) }) }, nodes);
-      if (viz.sel === a.task) sv("rect", { class: "selring", x: -4, y: -4, width: P.w + 8, height: P.h + 8, rx: 11 }, g);
-      sv("rect", { class: "cardbg", width: P.w, height: P.h, rx: 8 }, g);
-      // avatar with initials; a slow arc spins around it while the agent works
-      sv("circle", { class: "av", cx: 22, cy: 22, r: 13 }, g);
-      sv("text", { class: "avt", x: 22, y: 26 }, g).textContent = a.ini;
-      if (a.state === "busy") sv("circle", { class: "spin", cx: 22, cy: 22, r: 17 }, g);
-      sv("text", { class: "nm", x: 44, y: 20 }, g).textContent = trunc(a.name, Math.floor((P.w - 110) / 7.2));
-      const elx = sv("text", { class: "el", x: P.w - 12, y: 20 }, g);
-      if (a.since && !a.ended && viz.replay) elx.textContent = dur((new Date(viz.replay.now || a.since) - new Date(a.since)) / 1000); // replay time, not wall time
-      else if (a.since && !a.ended) { elx.dataset.since = a.since; elx.textContent = dur((now - new Date(a.since)) / 1000); }
-      else if (a.since && a.ended) elx.textContent = dur((new Date(a.ended) - new Date(a.since)) / 1000);
-      sv("text", { class: `cap${a.state === "busy" ? " live" : ""}`, x: 44, y: 38 }, g).textContent = trunc(a.caption, Math.floor((P.w - 56) / 6.7));
-      const meta = sv("text", { class: "mdl", x: 44, y: 55 }, g);
-      meta.append(document.createTextNode(trunc(modelName(a.model), 26)));
-      const tt = sv("tspan", { class: "tt", dx: 8 }, meta); tt.textContent = trunc(a.title, Math.max(6, Math.floor((P.w - 60) / 6.6) - Math.min(26, modelName(a.model).length)));
-      if (a.badge) badge(g, P.w - 2, 2, a.badge);
-      if (L.narrow) {
-        // inline file chips under the card on narrow screens
-        const mine = [...viz.files.values()].filter((f) => f.by.has(a.task)).sort((x, y) => y.at - x.at).slice(0, 2);
-        const line = sv("text", { class: "inl", x: 44, y: 71 }, g);
-        mine.forEach((f, k) => {
-          const name = sv("tspan", { dx: k ? 18 : 0, class: "inlf" }, line); name.textContent = f.name.split("/").pop();
-          const cnt = sv("tspan", { dx: 6 }, line); cnt.textContent = count(f.by.get(a.task));
-        });
+      if (!L.narrow && a.state === "busy" && a.active) {
+        const F = L.fpos.get(a.active.name), T = F || L.rpos.get(a.task);
+        if (T) sv("path", { class: `live ${a.active.writes ? "write" : "read"}`, d: gutterD(P, T, L, F ? F.box : T), "data-k": `l:${a.task}` }, edges);
       }
-    });
-
-    // files and their wires (one per agent and file)
-    if (!L.narrow) {
-      if (L.files.length && !viz.user.pinned) {
-        sv("text", { class: "fhead", x: L.fx, y: L.ftop - 12 }, nodes).textContent = viz.files.size > MAX_FILES ? `Files, latest ${MAX_FILES} of ${viz.files.size}` : "Files";
+      if (!L.narrow) for (const [name, F] of L.fpos) { // a file this agent edited that lives in another lane
+        if (shared >= MAX_SHARED || L.owner.get(name) === a.task) continue;
+        const b = viz.files.get(name)?.by.get(a.task);
+        if (b && (b.edits || b.mark || b.writing)) { shared++; sv("path", { class: "share", d: gutterD(P, F, L, F.box), "data-k": `s:${a.task}:${name}` }, edges); }
       }
-      for (const f of L.files) {
-        const F = L.fpos.get(f.name);
-        for (const [task, b] of f.by) {
-          const P = L.pos.get(task); if (!P) continue;
-          const key = `f:${task}:${f.name}`;
-          b.d = boxLink(P, F);
-          viz.paths.set(key, b.d);
-          sv("path", { class: `wire${viz.hot.get(key) ? " hot" : ""}`, d: b.d, "data-k": key, "stroke-opacity": now - b.at < FADE_MS ? 0.9 : 0.28 }, wires);
-        }
-        const id = `f:${f.name}`;
-        const g = sv("g", { class: `fchip${f.flash ? ` ${f.flash}` : ""}${viz.drag === id ? " dragging" : ""}`, transform: `translate(${F.x},${F.y})`, ...nodeAttrs(id, `${f.name}, ${count(f)}. Press Enter to open.`, { "data-by": [...f.by.keys()].join("|") }) }, nodes);
-        sv("rect", { width: F.w, height: 28, rx: 6 }, g);
-        const touchers = [...f.by.keys()].map((t) => viz.agents.get(t)).filter(Boolean);
-        const badgesW = touchers.length > 1 ? touchers.length * 22 : 0;
-        sv("text", { class: "fn", x: 10, y: 18 }, g).textContent = trunc(f.name, Math.max(8, Math.floor((F.w - 66 - badgesW) / 7.2)));
-        sv("text", { class: "fc", x: F.w - 10 - badgesW, y: 18 }, g).textContent = count(f);
-        if (touchers.length > 1) touchers.forEach((a, k) => {
-          const bx = F.w - 8 - (touchers.length - k) * 22;
-          sv("rect", { class: "mini", x: bx, y: 6, width: 19, height: 16, rx: 4 }, g);
-          sv("text", { class: "minit", x: bx + 9.5, y: 17.5 }, g).textContent = a.ini;
-        });
-      }
+      drawCard(a, P, nodes, nodeAttrs, now, L.narrow);
     }
-    if (!agents.length) sv("text", { class: "emptyhint", x: L.w / 2, y: L.h / 2 }, nodes).textContent = "When Claude assigns tasks, every agent at work appears here";
+    if (!agents.length) {
+      const g = sv("g", { class: "ghost" }, nodes);
+      sv("rect", { x: CARD_X, y: 78, width: CW, height: CH, rx: 9 }, g);
+      sv("text", { class: "emptyhint", x: CARD_X + CW / 2, y: 78 + CH / 2 + 4 }, g).textContent = "When Claude sends a plan, each task appears here";
+    }
 
     // What there is to frame: every node, with some room around it.
-    const pad = 40, R = [];
-    if (L.narrow) R.push({ x: 0, y: 0, w: L.w, h: L.h });
-    else {
-      const cw = Math.max(L.C.r + 8, 110);
-      R.push({ x: L.C.x - cw, y: L.C.y - L.C.r - 10, w: 2 * cw, h: 2 * L.C.r + 46 });
-      for (const P of L.pos.values()) R.push(P);
-      for (const F of L.fpos.values()) R.push(F);
-      if (L.files.length && !viz.user.pinned) R.push({ x: L.fx, y: L.ftop - 26, w: 60, h: 20 });
-      if (!agents.length) R.push({ x: L.w / 2 - 230, y: L.h / 2 - 20, w: 460, h: 30 });
-    }
+    const pad = 36, R = [{ x: L.C.x - L.C.r, y: L.C.y - L.C.r, w: 280, h: 2 * L.C.r }];
+    for (const P of L.pos.values()) R.push(P);
+    for (const b of L.items) R.push(b);
+    if (!agents.length) R.push({ x: CARD_X, y: 78, w: CW, h: CH });
     const bx0 = Math.min(...R.map((r) => r.x)), by0 = Math.min(...R.map((r) => r.y));
     const bx1 = Math.max(...R.map((r) => r.x + r.w)), by1 = Math.max(...R.map((r) => r.y + r.h));
     L.bounds = { x: bx0 - pad, y: by0 - pad, w: bx1 - bx0 + 2 * pad, h: by1 - by0 + 2 * pad };
     vizHighlight();
     if (focused) S.querySelector(`[data-node="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
-    if (viz.layoutDirty && !viz.drag) { viz.layoutDirty = false; vizSaveLayout(); }
     vizAutoCam(); popRefresh(); ctlSync();
+  }
+  const BEAT = { read: "read", write: "write", run: "run", err: "err", think: "think" };
+  function drawCard(a, P, nodes, nodeAttrs, now, narrow) {
+    const id = `a:${a.task}`;
+    const { h: holder, why } = holderOf(a);
+    const t = taskOf(a.task);
+    const label = `${a.name}, ${a.title}. ${HOLDER[holder]}${why ? `: ${why}` : ""}. Model ${modelName(a.model)}. Press Enter for details.`;
+    const g = sv("g", { class: `card h-${holder}${a.state === "busy" ? " busy" : ""}${viz.sel === a.task ? " selected" : ""}`, transform: `translate(${P.x},${P.y})`, ...nodeAttrs(id, label, { "aria-haspopup": "dialog", "aria-expanded": String(viz.sel === a.task) }) }, nodes);
+    if (viz.sel === a.task) sv("rect", { class: "selring", x: -4, y: -4, width: P.w + 8, height: P.h + 8, rx: 12 }, g);
+    sv("rect", { class: "cardbg", width: P.w, height: P.h, rx: 9 }, g);
+    sv("rect", { class: "rail", x: 0, y: 8, width: 3, height: P.h - 16, rx: 1.5 }, g);
+    // avatar with initials; a slow arc spins around it while the agent works
+    sv("circle", { class: "av", cx: 26, cy: 24, r: 13 }, g);
+    sv("text", { class: "avt", x: 26, y: 28 }, g).textContent = a.ini;
+    if (a.state === "busy") sv("circle", { class: "spin", cx: 26, cy: 24, r: 17 }, g);
+    const elx = sv("text", { class: "el", x: P.w - 12, y: 21 }, g);
+    if (a.since && !a.ended && viz.replay) elx.textContent = dur((new Date(viz.replay.now || a.since) - new Date(a.since)) / 1000); // replay time, not wall time
+    else if (a.since && !a.ended) { elx.dataset.since = a.since; elx.textContent = dur((now - new Date(a.since)) / 1000); }
+    else if (a.since && a.ended) elx.textContent = dur((new Date(a.ended) - new Date(a.since)) / 1000);
+    const elw = tw(elx.textContent || "", FONTS.sans) + 18;
+    sv("text", { class: "nm", x: 48, y: 21 }, g).textContent = endFit(a.name, P.w - 48 - elw, FONTS.sansB);
+    sv("text", { class: "tt", x: 48, y: 37 }, g).textContent = endFit(a.title, P.w - 60, FONTS.sans);
+    // now: what it is doing (or why it stopped)
+    const nowText = holder === "you" && why ? why : a.state === "busy" ? a.caption : why || a.caption;
+    sv("text", { class: `now${a.state === "busy" ? " live" : ""}${a.err ? " err" : ""}${holder === "you" ? " you" : ""}`, x: 16, y: 61 }, g).textContent = endFit(nowText, P.w - 32, FONTS.sans);
+    // whose move, model, run; what it touched
+    const meta = sv("text", { class: "meta", x: 16, y: 81 }, g);
+    const hs = sv("tspan", { class: `hold h-${holder}` }, meta); hs.textContent = HOLDER[holder];
+    const bits = [modelName(a.model)];
+    if (a.run > 1) bits.push(a.fixes ? `run ${a.run}, ${(a.fixes === 1 ? "1 fix" : `${a.fixes} fixes`)}` : `run ${a.run}`);
+    if (t && t.isolation === "worktree") bits.push("own copy");
+    const rest = sv("tspan", { dx: 8 }, meta);
+    rest.textContent = endFit(bits.join(" · "), P.w - 32 - tw(HOLDER[holder], FONTS.sans) - 8, FONTS.sans);
+    // footprint and heartbeat: what it touched, and the rhythm of its last steps
+    const { edited, read } = laneFiles(a.task);
+    const lines = t && t.runs ? t.runs.reduce((s, r) => [s[0] + (r.lines_added || 0), s[1] + (r.lines_removed || 0)], [0, 0]) : [0, 0];
+    const fp = [edited.length ? `${edited.length} edited` : null, read.length ? `${read.length} read` : null, lines[0] || lines[1] ? `+${lines[0]} −${lines[1]}` : null].filter(Boolean).join(" · ");
+    const fpText = fp || (narrow ? "No files yet" : "");
+    if (fpText) sv("text", { class: "fp", x: P.w - 12, y: 99 }, g).textContent = fpText;
+    const room = Math.max(0, Math.floor((P.w - 28 - 14 - tw(fpText, FONTS.sans)) / 4.5));
+    a.beats.slice(-Math.min(BEATS, room)).forEach((b, i) => sv("rect", { class: `beat ${BEAT[b] || "run"}`, x: 16 + i * 4.5, y: 93, width: 2.5, height: 7, rx: 1 }, g));
+    if (a.badge && holder !== "you") badge(g, P.w - 2, 2, a.badge);
+    if (holder === "you") badge(g, P.w - 2, 2, "bad");
   }
   function badge(parent, x, y, kind) {
     const g = sv("g", { class: `badge ${kind}`, transform: `translate(${x},${y})` }, parent);
@@ -1916,25 +2156,29 @@
   function fitView(b, animate) {
     const { vw, vh } = stageSize();
     if (!vw || !vh || !b || !b.w) return;
-    const k = clampK(Math.min((vw - 16) / b.w, (vh - 16) / b.h, FIT_MAX));
-    camTo((vw - b.w * k) / 2 - b.x * k, (vh - b.h * k) / 2 - b.y * k, k, animate);
+    const place = (h) => { const k = clampK(Math.min((vw - 16) / b.w, (h - 16) / b.h, FIT_MAX)); return { k, x: (vw - b.w * k) / 2 - b.x * k, y: (h - b.h * k) / 2 - b.y * k }; };
+    let p = place(vh);
+    // Keep the zoom controls off the map: when the fitted map runs under them, fit above them.
+    const ctl = $("mapctl");
+    if (ctl && ctl.offsetHeight) {
+      const right = p.x + (b.x + b.w) * p.k, bottom = p.y + (b.y + b.h) * p.k;
+      if (right > ctl.offsetLeft - 8 && bottom > ctl.offsetTop - 8) p = place(ctl.offsetTop - 8);
+    }
+    camTo(p.x, p.y, p.k, animate);
   }
   function agentBounds(task) {
     const L = viz.L, P = L && L.pos.get(task);
     if (!P) return null;
-    let x0 = P.x, y0 = P.y, x1 = P.x + P.w, y1 = P.y + P.h;
-    for (const [name, F] of L.fpos) {
-      const f = viz.files.get(name);
-      if (f && f.by.has(task)) { x0 = Math.min(x0, F.x); y0 = Math.min(y0, F.y); x1 = Math.max(x1, F.x + F.w); y1 = Math.max(y1, F.y + F.h); }
-    }
-    return { x: x0 - 48, y: y0 - 48, w: x1 - x0 + 96, h: y1 - y0 + 96 };
+    let x1 = P.x + P.w, y1 = P.y + P.h;
+    for (const b of L.items) if (b.task === task) { x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }
+    return { x: P.x - 40, y: P.y - 40, w: x1 - P.x + 80, h: y1 - P.y + 80 };
   }
   const boundsKey = (b) => { const { vw, vh } = stageSize(); return `${Math.round(b.x)},${Math.round(b.y)},${Math.round(b.w)},${Math.round(b.h)}|${vw}x${vh}`; };
   // Fit while the user has not moved the camera; follow one agent if asked; otherwise
   // never fight the user (the Fit button shows a dot when there is activity off screen).
   function vizAutoCam() {
     const c = viz.cam, L = viz.L;
-    if (!L || viz.drag) return;
+    if (!L) return;
     const b = c.follow ? agentBounds(c.follow) : c.auto ? L.bounds : null;
     if (!b) return;
     const key = `${c.follow || ""}|${boundsKey(b)}`;
@@ -1946,7 +2190,6 @@
   function ctlSync() {
     const z = $("mz-pct"); if (!z) return;
     z.textContent = `${Math.round(viz.cam.k * 100)}%`;
-    $("mz-reset").disabled = !viz.user.pinned;
     let off = false;
     if (!viz.cam.auto && !viz.cam.follow && viz.L) {
       const { vw, vh } = stageSize(), c = viz.cam;
@@ -1965,14 +2208,21 @@
   // lights up the agents that touched it. Kept in state, since renders replace nodes.
   function vizHighlight() {
     const g = viz.g && viz.g.cam; if (!g) return;
-    const id = viz.hover || (viz.sel ? `a:${viz.sel}` : null);
+    let id = viz.hover || (viz.sel ? `a:${viz.sel}` : null);
+    if (id && (id.startsWith("g:") || id.startsWith("r:"))) id = `a:${id.split(":")[1]}`;
     const nodes = new Set(), paths = new Set();
-    if (id && id.startsWith("a:")) {
-      const t = id.slice(2); nodes.add(id).add("c"); paths.add(`c:${t}`);
-      for (const f of viz.files.values()) if (f.by.has(t)) { nodes.add(`f:${f.name}`); paths.add(`f:${t}:${f.name}`); }
-    } else if (id && id.startsWith("f:")) {
+    const lightTask = (t) => {
+      nodes.add(`a:${t}`).add("c"); paths.add(`c:${t}`).add(`l:${t}`);
+      for (const f of viz.files.values()) if (f.by.has(t)) { nodes.add(`f:${f.name}`); paths.add(`s:${t}:${f.name}`); }
+      for (const n of g.querySelectorAll(`[data-task="${CSS.escape(t)}"]`)) nodes.add(n.dataset.node);
+      const tk = taskOf(t);
+      for (const d of (tk && tk.depends_on) || []) { nodes.add(`a:${d}`); paths.add(`d:${t}:${d}`); }
+      for (const o of state.tasks) if ((o.depends_on || []).includes(t)) { nodes.add(`a:${o.id}`); paths.add(`d:${o.id}:${t}`); }
+    };
+    if (id && id.startsWith("a:")) lightTask(id.slice(2));
+    else if (id && id.startsWith("f:")) {
       const f = viz.files.get(id.slice(2)); nodes.add(id).add("c");
-      if (f) for (const t of f.by.keys()) { nodes.add(`a:${t}`); paths.add(`f:${t}:${f.name}`).add(`c:${t}`); }
+      if (f) for (const t of f.by.keys()) { nodes.add(`a:${t}`); paths.add(`s:${t}:${f.name}`).add(`c:${t}`).add(`l:${t}`); for (const n of g.querySelectorAll(`[data-task="${CSS.escape(t)}"]`)) if (n.querySelector(`[data-node="${CSS.escape(id)}"]`)) nodes.add(n.dataset.node); }
     }
     const on = nodes.size > 0;
     g.classList.toggle("focusing", on);
@@ -1997,12 +2247,12 @@
     const a = viz.agents.get(viz.sel); if (!a) return "";
     const t = taskOf(a.task);
     const files = [...viz.files.values()].filter((f) => f.by.has(a.task)).map((f) => `${f.name}:${count(f.by.get(a.task))}`).join(",");
-    return [a.name, a.title, a.caption, a.model, a.state, a.ended, t && t.status, viz.cam.follow === a.task, viz.replay ? 1 : 0, lastReason(a.task), files].join("|");
+    return [a.name, a.title, a.caption, a.model, a.state, a.ended, t && t.status, viz.cam.follow === a.task, viz.replay ? 1 : 0, lastReason(a.task), files, holderOf(a).h, holderOf(a).why].join("|");
   }
   function popRefresh() {
     if (!viz.sel) return;
     if (!viz.agents.has(viz.sel)) { popClose(); return; }
-    if (!viz.drag && !viz.popHover && !$("mappop").contains(document.activeElement) && popSig() !== viz.popSigLast) popRender();
+    if (!viz.popHover && !$("mappop").contains(document.activeElement) && popSig() !== viz.popSigLast) popRender();
     popPlace();
   }
   function popRender() {
@@ -2014,7 +2264,10 @@
     box.append(x, h, el("p", "t", a.title));
     const dl = el("dl");
     const row = (k, v, cls) => { dl.append(el("dt", null, k)); const dd = el("dd", cls || null, typeof v === "string" ? v : ""); if (typeof v !== "string") dd.append(v); dl.append(dd); };
+    const hw = holderOf(a);
     row("Status", t ? statusText(t.status) : a.state === "busy" ? "Working" : "Idle");
+    row("Whose move", `${HOLDER[hw.h]}${hw.why && hw.why !== statusText(t && t.status) ? `: ${hw.why}` : ""}`, hw.h === "you" ? "you" : null);
+    if (t && t.depends_on && t.depends_on.length) row("Waits for", t.depends_on.map((d) => `${d}${taskOf(d)?.status === "approved" ? " (approved)" : ""}`).join(", "));
     row("Model", modelName(a.model), "mono");
     const why = lastReason(a.task); if (why) row("Why", why);
     row("Now", a.caption);
@@ -2023,16 +2276,23 @@
     else tm.textContent = a.since && a.ended ? dur((new Date(a.ended) - new Date(a.since)) / 1000) : "Not started";
     row("Time", tm);
     box.append(dl);
-    const mine = [...viz.files.values()].filter((f) => f.by.has(a.task)).sort((p, q) => q.at - p.at);
-    if (mine.length) {
-      box.append(el("p", "sub", `Files (${mine.length})`));
+    const { edited, read } = laneFiles(a.task);
+    const list = (title, files, note) => {
+      if (!files.length) return;
+      box.append(el("p", "sub", `${title} (${files.length})`));
       const ul = el("ul", "files");
-      for (const f of mine.slice(0, 12)) {
-        const li = el("li"), b = el("button", null, f.name); b.type = "button"; b.dataset.file = f.name;
-        li.append(b, el("span", "c", count(f.by.get(a.task)))); ul.append(li);
+      for (const f of files.slice(0, 12)) {
+        const li = el("li"), b = el("button"); b.type = "button"; b.dataset.file = f.name; b.title = f.name;
+        const dn = dirName(f.name); if (dn) b.append(el("span", "d", `${dn}/`)); b.append(el("span", "b", baseName(f.name)));
+        li.append(b, el("span", "c", note(f.by.get(a.task), f))); ul.append(li);
       }
+      if (files.length > 12) ul.append(el("li", "more", `and ${files.length - 12} more`));
       box.append(ul);
-    }
+    };
+    // A step that started and never finished is either still going or failed.
+    const open = (f) => a.active && a.active.name === f.name;
+    list("Edited", edited, (b, f) => (b.writing && open(f) ? "Being written" : MARK[b.mark] || (b.edits ? count(b) : open(f) ? "Being written" : "Not written")));
+    list("Read", read, (b, f) => (b.reads ? count(b) : open(f) ? "Reading" : "Could not read"));
     const acts = el("div", "acts");
     const mk = (label, act, cls) => { const b = el("button", `btn${cls ? ` ${cls}` : ""}`, label); b.type = "button"; b.dataset.act = act; acts.append(b); };
     viz.popSigLast = popSig();
@@ -2066,11 +2326,6 @@
     renderTasks(); renderHead(); renderStats(); renderDocs(); rebuildFeed();
     popClose(); vizShow(false); $("tab-transcript").focus();
   }
-  async function stopTask(task) {
-    if (!confirm("Stop this agent's current run? Claude will see it as stopped.")) return;
-    try { await api(`/api/cancel?${q()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) }); }
-    catch (e) { alert(e.message); }
-  }
   $("mappop").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const task = viz.sel;
@@ -2088,53 +2343,13 @@
   $("mappop").addEventListener("pointerleave", () => { viz.popHover = false; popRefresh(); });
   $("mappop").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); popClose(true); } });
 
-  // ---------- user layout ----------
-  const layoutKey = () => `agb.map.v1:${state.project || ""}`;
-  const freshUser = () => ({ pinned: false, claude: null, agents: new Map(), files: new Map() });
+  // ---------- layout state ----------
+  // Positions follow from the data, so there is nothing to save: switching project only
+  // resets the camera and the selection. (Layouts saved by older versions are ignored.)
   function vizLoadLayout() {
-    viz.user = freshUser();
     Object.assign(viz.cam, { auto: true, follow: null });
-    viz.fitKey = null; viz.sel = null; viz.hover = null; $("mappop").hidden = true;
-    try {
-      const s = JSON.parse(localStorage.getItem(layoutKey()) || "null");
-      if (s && s.v === 1) {
-        viz.user.pinned = true; viz.user.claude = s.claude || null;
-        for (const [k, p] of Object.entries(s.agents || {})) viz.user.agents.set(k, p);
-        for (const [k, p] of Object.entries(s.files || {})) viz.user.files.set(k, p);
-      }
-    } catch { /* storage unavailable */ }
-  }
-  let saveTimer = 0;
-  function vizSaveLayout() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try {
-        const U = viz.user;
-        localStorage.setItem(layoutKey(), JSON.stringify({ v: 1, claude: U.claude, agents: Object.fromEntries([...U.agents].slice(-100)), files: Object.fromEntries([...U.files].slice(-100)) }));
-      } catch { /* storage full or unavailable */ }
-    }, 300);
-  }
-  function vizResetLayout() {
-    viz.user = freshUser();
-    try { localStorage.removeItem(layoutKey()); } catch { /* ignore */ }
-    Object.assign(viz.cam, { auto: true, follow: null }); viz.fitKey = "reset";
-    vizSchedule();
-  }
-  // The first drag freezes the current arrangement, so nothing shifts under the user.
-  function pinAll() {
-    const U = viz.user, L = viz.L;
-    if (!L || L.narrow) return;
-    U.pinned = true;
-    if (!U.claude) U.claude = { x: L.C.x, y: L.C.y };
-    for (const [t, P] of L.pos) if (!U.agents.has(t)) U.agents.set(t, { x: P.x, y: P.y });
-    for (const [n, F] of L.fpos) if (!U.files.has(n)) U.files.set(n, { x: F.x, y: F.y });
-  }
-  function userPos(id) {
-    const U = viz.user;
-    if (id === "c") return U.claude;
-    if (id.startsWith("a:")) return U.agents.get(id.slice(2));
-    if (id.startsWith("f:")) return U.files.get(id.slice(2));
-    return null;
+    viz.fitKey = null; viz.sel = null; viz.hover = null; viz.wmax = 0; viz.sig = null; $("mappop").hidden = true;
+    try { localStorage.removeItem(`agb.map.v1:${state.project || ""}`); } catch { /* storage unavailable */ }
   }
 
   // ---------- input ----------
@@ -2154,7 +2369,7 @@
       // second finger: pinch (cancels a node drag)
       const [a, b] = [...pointers.values()];
       gest = { type: "pinch", rect: stage.getBoundingClientRect(), d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, k0: viz.cam.k, m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, cam0: { ...viz.cam } };
-      viz.drag = null; viz.gesture = true; manual();
+      viz.gesture = true; manual();
       return;
     }
     const nodeEl = e.target.closest("[data-node]");
@@ -2182,21 +2397,9 @@
     if (!gest.moved) {
       if (Math.hypot(dx, dy) < (gest.touch ? 8 : 4)) return;
       gest.moved = true; viz.gesture = true;
-      if (gest.node && viz.L && !viz.L.narrow) {
-        pinAll();
-        const start = userPos(gest.node);
-        if (start) { gest.type = "drag"; gest.start = { ...start }; gest.w0 = toWorld(gest.p0); viz.drag = gest.node; viz.hover = gest.node; manual(); }
-      }
-      if (gest.type !== "drag") { gest.type = "pan"; stage.classList.add("panning"); manual(); }
+      gest.type = "pan"; stage.classList.add("panning"); manual();
     }
-    if (gest.type === "pan") {
-      viz.cam.x = gest.cam0.x + dx; viz.cam.y = gest.cam0.y + dy; camSchedule();
-    } else if (gest.type === "drag") {
-      const w = toWorld(p), pos = userPos(gest.node);
-      let nx = gest.start.x + (w.x - gest.w0.x), ny = gest.start.y + (w.y - gest.w0.y);
-      if (!e.altKey) { nx = Math.round(nx / 8) * 8; ny = Math.round(ny / 8) * 8; }
-      if (pos && (pos.x !== nx || pos.y !== ny)) { pos.x = nx; pos.y = ny; vizSchedule(); }
-    }
+    if (gest.type === "pan") { viz.cam.x = gest.cam0.x + dx; viz.cam.y = gest.cam0.y + dy; camSchedule(); }
   });
   const endPointer = (e) => {
     pointers.delete(e.pointerId);
@@ -2204,7 +2407,6 @@
     if (gest.type === "pinch") { if (pointers.size < 2) { gest = null; viz.gesture = false; camApply(); } return; }
     if (e.pointerId !== gest.id) return;
     const g = gest; gest = null; viz.gesture = false; stage.classList.remove("panning");
-    if (g.type === "drag") { viz.drag = null; vizSaveLayout(); vizSchedule(); return; }
     if (g.type === "pan") { camApply(); return; }
     if (e.type === "pointerup" && !g.moved) clickNode(g.node);
   };
@@ -2214,6 +2416,7 @@
   function clickNode(id) {
     if (!id) { if (viz.sel) popClose(); return; }
     if (id.startsWith("a:")) { viz.hover = null; popOpen(id.slice(2)); }
+    else if (id.startsWith("g:") || id.startsWith("r:")) { viz.hover = null; popOpen(id.split(":")[1]); }
     else if (id.startsWith("f:")) openFile(id.slice(2));
   }
   function hoverAt(e) {
@@ -2260,11 +2463,11 @@
     if (e.key === "+" || e.key === "=") zoomBy(1.25);
     else if (e.key === "-" || e.key === "_") zoomBy(1 / 1.25);
     else if (e.key === "0") { manual(); zoomAt(vw / 2, vh / 2, 1, true); }
+    else if (e.key === "a" || e.key === "A") { if (!nextNeedsYou()) return; }
     else if (e.key === "f" || e.key === "F") { Object.assign(viz.cam, { auto: true, follow: null }); viz.fitKey = "fit"; vizSchedule(); }
     else if (arrows[e.key]) {
-      const [ax, ay] = arrows[e.key], step = e.shiftKey ? 40 : 8;
-      if (node && viz.L && !viz.L.narrow) { pinAll(); manual(); const p = userPos(node); if (p) { p.x += ax * step; p.y += ay * step; vizSaveLayout(); vizSchedule(); } }
-      else { manual(); viz.cam.x -= ax * (e.shiftKey ? 240 : 80); viz.cam.y -= ay * (e.shiftKey ? 240 : 80); camSchedule(); }
+      const [ax, ay] = arrows[e.key];
+      manual(); viz.cam.x -= ax * (e.shiftKey ? 240 : 80); viz.cam.y -= ay * (e.shiftKey ? 240 : 80); camSchedule();
     } else if ((e.key === "Enter" || e.key === " ") && node) {
       if (node.startsWith("a:")) popOpen(node.slice(2), true);
       else if (node.startsWith("f:")) openFile(node.slice(2));
@@ -2285,7 +2488,6 @@
     else if (b.id === "mz-out") zoomBy(1 / 1.25);
     else if (b.id === "mz-pct") { manual(); zoomAt(vw / 2, vh / 2, 1, true); }
     else if (b.id === "mz-fit") { Object.assign(viz.cam, { auto: true, follow: null }); viz.fitKey = "fit"; vizSchedule(); }
-    else if (b.id === "mz-reset") vizResetLayout();
   });
 
   // ---------- activity log ----------
@@ -2314,10 +2516,19 @@
   }
   function vizApply(ev, animate) {
     const go = animate && viz.on;
+    const named = (task) => { const a = task && viz.agents.get(task); return a ? a.name : task; };
+    // A merge of a task's own copy: done, or stopped on conflicts (that needs you).
+    const merged = (a, who) => {
+      a.conflict = ev.done ? 0 : (ev.conflicts || []).length;
+      a.markers = (ev.markers || []).length;
+      if (ev.done) { a.caption = a.markers ? `Merged, ${plural(a.markers, "file")} with conflict markers` : "Merged into the project"; a.badge = a.markers ? "warn" : "ok"; }
+      vizTick(ev, who, ev.done ? `merged the ${a.name}'s copy${a.markers ? `, ${plural(a.markers, "file")} left with conflict markers` : ""}` : `could not merge the ${a.name}'s copy: ${plural(a.conflict, "conflict")}`);
+    };
     if (ev.actor === "user") {
       if (ev.kind === "config") vizTick(ev, "user", "changed the agent settings");
-      if (ev.kind === "cancel") { const a = ev.task && viz.agents.get(ev.task); vizTick(ev, "user", `stopped ${a ? a.name : ev.task}`); }
-      if (ev.kind === "revert") { const a = ev.task && viz.agents.get(ev.task); vizTick(ev, "user", `reverted the ${a ? a.name : ev.task}'s work`); if (a) { a.state = "done"; a.caption = "Reverted"; a.badge = "warn"; } }
+      if (ev.kind === "cancel") vizTick(ev, "user", `stopped ${named(ev.task)}`);
+      if (ev.kind === "revert") { const a = ev.task && viz.agents.get(ev.task); vizTick(ev, "user", `reverted the ${a ? a.name : ev.task}'s work`); if (a) { a.state = "done"; a.caption = "Reverted"; a.badge = "warn"; a.active = null; } }
+      if (ev.kind === "merge" && ev.task) merged(agentFor(ev.task, ev), "user");
       return;
     }
     if (!ev.task) return;
@@ -2326,38 +2537,43 @@
       if (ev.kind === "spec" || ev.kind === "followup") {
         const spec = ev.kind === "spec";
         viz.claude = { state: "", caption: spec ? `Assigned the ${a.name}` : `Sent fixes to the ${a.name}`, badge: null };
-        a.state = "idle"; a.caption = spec ? "Received the task" : "Received fixes"; a.badge = null;
+        a.state = "idle"; a.caption = spec ? "Received the task" : "Received fixes"; a.badge = null; a.err = false;
         vizTick(ev, "claude", spec ? `assigned the ${a.name}: ${a.title}` : `sent fixes to the ${a.name}`);
         if (go) vizSend(`c:${a.task}`, a.chanD, COLORS.claude, spec ? "Spec" : "Fixes");
       } else if (ev.kind === "review") {
         const ok = ev.verdict === "approved";
-        viz.claude = { state: "", caption: ok ? `Approved the ${a.name}` : `Asked the ${a.name} for changes`, badge: ok ? "ok" : "warn" };
-        a.state = "done"; a.caption = ok ? "Approved" : "Changes requested"; a.badge = ok ? "ok" : "warn";
+        viz.claude = { state: "", caption: ok ? `Approved the ${a.name}` : `Asked the ${a.name} for changes`, badge: ok ? "ok" : null };
+        a.state = "done"; a.caption = ok ? "Approved" : "Changes requested"; a.badge = ok ? "ok" : null; a.active = null;
         vizTick(ev, "claude", ok ? `approved the ${a.name}` : `requested changes from the ${a.name}`);
-        if (go) vizSend(`c:${a.task}`, a.chanD, ok ? COLORS.ok : COLORS.warn, ok ? "Approved" : "Changes");
+        if (go) vizSend(`c:${a.task}`, a.chanD, ok ? COLORS.ok : COLORS.claude, ok ? "Approved" : "Changes");
       } else if (ev.kind === "queued") {
         a.state = "idle"; a.caption = `Waiting for ${(ev.waiting || []).join(", ")}`; a.badge = null; if (ev.model) a.model = ev.model;
         vizTick(ev, "claude", `queued the ${a.name} after ${(ev.waiting || []).join(", ")}`);
       } else if (ev.kind === "unqueued") {
-        a.caption = ev.error ? "Could not start" : "Starting"; a.badge = ev.error ? "warn" : null;
+        a.caption = ev.error ? "Could not start" : "Starting"; a.startError = Boolean(ev.error); a.badge = null;
         vizTick(ev, "claude", ev.error ? `could not start the ${a.name}` : `released the ${a.name}`);
       } else if (ev.kind === "revert") {
-        a.state = "done"; a.caption = "Reverted"; a.badge = "warn";
+        a.state = "done"; a.caption = "Reverted"; a.badge = "warn"; a.active = null;
         vizTick(ev, "claude", `reverted the ${a.name}'s work`);
-      }
+      } else if (ev.kind === "cancel") {
+        vizTick(ev, "claude", `stopped the ${a.name}`);
+      } else if (ev.kind === "merge") merged(a, "claude");
       return;
     }
     if (ev.actor === "arcwright") {
       if (ev.kind === "check") {
         if (ev.state === "ACTIVE") {
-          a.state = "busy"; a.caption = `Running check ${ev.name}`; a.badge = null; a.ended = null;
+          a.state = "busy"; a.checking = true; a.active = null; a.caption = `Running check ${ev.name}`; a.badge = null; a.ended = null; a.err = false;
           viz.claude = { state: "", caption: "Waiting for the checks", badge: null };
         } else {
           const ok = ev.state === "PASSED";
-          a.state = ok ? "done" : "warn"; a.caption = ok ? `Check ${ev.name} passed` : `Check ${ev.name} failed`; a.badge = ok ? null : "warn"; a.ended = ev.ts;
-          vizTick(ev, "agy", `check ${ev.name} ${ok ? "passed" : "failed"}`, a.name);
+          const why = ok ? "passed" : ev.timed_out ? "timed out" : `failed (exit ${ev.exit_code})`;
+          a.state = ok ? "done" : "warn"; a.checking = false; a.caption = `Check ${ev.name} ${why}`; a.badge = ok ? null : "warn"; a.ended = ev.ts;
+          a.beats.push(ok ? "run" : "err");
+          vizTick(ev, "agy", `check ${ev.name} ${why}`, a.name);
         }
       } else if (ev.kind === "autofix") {
+        a.checking = true; a.caption = `Checks failed, fixing (${(ev.failed || []).join(", ")})`;
         vizTick(ev, "agy", "got its failed checks back to fix", a.name);
       }
       return;
@@ -2366,37 +2582,47 @@
     switch (ev.kind) {
       case "run_start":
         a.state = "busy"; a.caption = ev.takeover_from ? "Taking over" : ev.run > 1 ? `Starting fix ${ev.run - 1}` : "Starting"; a.badge = null;
-        a.since = ev.ts; a.ended = null; a.model = ev.model || a.model;
+        a.since = ev.ts; a.ended = null; a.model = ev.model || a.model; a.run = ev.run || a.run + 1; a.fixes = Math.max(0, a.run - 1);
+        a.active = null; a.err = false; a.checking = false; a.waitingFor = null; a.limit = null; a.denied = false; a.startError = false;
         if (viz.claude.state !== "think" || ev.takeover_from) viz.claude = { state: "", caption: "Waiting for results", badge: null };
         vizTick(ev, "agy", ev.takeover_from ? `took over from ${modelName(ev.takeover_from)} on ${modelName(ev.model)}` : `${ev.run > 1 ? `started fix ${ev.run - 1}` : "started"} on ${modelName(ev.model)}`, a.name);
         break;
       case "wait":
-        a.caption = `Waiting for ${ev.server}`;
+        a.waitingFor = ev.server; a.caption = `Waiting for ${ev.server}`;
         vizTick(ev, "agy", `waits for ${ev.server} (another agent is using it)`, a.name);
         break;
       case "thinking":
-        if (a.state === "busy") a.caption = `Thought for ${dur(ev.duration)}`;
+        if (a.state !== "busy") break;
+        a.waitingFor = null;
+        if (ev.state === "ACTIVE" || (!ev.state && !ev.duration)) { a.caption = "Thinking…"; a.active = null; a.err = false; }
+        else { a.caption = ev.duration ? `Thought for ${dur(ev.duration)}` : "Thought it over"; a.beats.push("think"); }
         break;
       case "tool": {
         const live = ev.state === "ACTIVE";
         const d = describe(ev.tool, ev.params, live);
         const proj = d.isFile && !internal(d.target);
+        a.waitingFor = null;
         if (live) {
-          a.state = "busy"; a.caption = d.target ? `${d.verb} ${shortTarget(d.target)}` : d.verb;
+          a.state = "busy"; a.err = false; a.caption = d.target ? `${d.verb} ${shortTarget(d.target)}` : d.verb;
           const sk = `${ev.task}#${ev.run}#${ev.step}`;
           if (proj && !viz.sent.has(sk)) {
             viz.sent.add(sk);
             const f = vizFile(d.target, ev.task, ev.ts);
+            if (d.writes) f.by.get(ev.task).writing = true;
             f.flash = d.writes ? "write" : "read"; clearTimeout(f.t); f.t = setTimeout(() => { f.flash = null; vizSchedule(); }, 1400);
-            if (go) { vizRender(); vizSend(`f:${ev.task}:${f.name}`, f.by.get(ev.task).d, d.writes ? COLORS.warn : COLORS.agy, null, !d.writes); }
           }
+          a.active = proj ? { name: d.target, writes: Boolean(d.writes) } : null;
         } else {
           const failed = ev.state === "ERROR";
-          if (a.state === "busy") a.caption = failed ? `Could not ${d.icon === "read" ? "read" : "change"} ${shortTarget(d.target || "")}` : (d.target ? `${d.verb} ${shortTarget(d.target)}` : d.verb);
+          // An error is news only until the next step: then it is history.
+          if (a.state === "busy") { a.err = failed; a.caption = failed ? `Could not ${d.icon === "read" ? "read" : d.icon === "run" ? "run" : "change"} ${shortTarget(d.target || "")}, continuing` : (d.target ? `${d.verb} ${shortTarget(d.target)}` : d.verb); }
+          a.beats.push(failed ? "err" : d.writes ? "write" : d.icon === "read" ? "read" : d.icon === "run" ? "run" : "run");
+          if (a.beats.length > BEATS) a.beats.splice(0, a.beats.length - BEATS);
           if (proj && !failed) {
             const f = vizFile(d.target, ev.task, ev.ts);
             const b = f.by.get(ev.task);
             if (d.writes) { f.edits++; b.edits++; } else if (d.icon === "read") { f.reads++; b.reads++; }
+            b.writing = false;
             if (d.writes) vizTick(ev, "agy", `${d.verb.toLowerCase()} ${d.target}`, a.name);
             else if (d.icon === "read") vizTick(ev, "agy", `read ${d.target}`, a.name, d.target);
           } else if (d.icon === "run" && !failed) vizTick(ev, "agy", `ran ${trunc(d.target, 60)}`, a.name);
@@ -2406,10 +2632,13 @@
       case "run_end": {
         const ok = ev.status === "done";
         const ch = ev.changes || {};
+        for (const [list, m] of [[ch.added, "A"], [ch.modified, "M"], [ch.deleted, "D"]]) for (const name of list || []) if (!internal(name)) vizFile(name, ev.task, ev.ts).by.get(ev.task).mark = m;
+        for (const f of viz.files.values()) { const b = f.by.get(ev.task); if (b) b.writing = false; }
         const n = [...(ch.added || []), ...(ch.modified || []), ...(ch.deleted || [])].filter((x) => !internal(x)).length;
         a.state = ok ? "done" : "warn"; a.caption = ok ? `Finished, ${plural(n, "file")} changed` : ev.limit ? "Usage limit reached" : statusText(ev.status);
-        a.ended = ev.ts; a.badge = ok ? null : "warn";
-        viz.claude = ev.limit ? { state: "think", caption: "Choosing another model", badge: null } : { state: "think", caption: `Reviewing the ${a.name}`, badge: null };
+        a.ended = ev.ts; a.badge = ok ? null : "warn"; a.active = null; a.err = false; a.waitingFor = null;
+        a.limit = ev.limit || null; a.denied = Boolean(ev.denied && ev.denied.length);
+        viz.claude = ev.limit ? { state: "think", caption: "Choosing another model", badge: null } : ev.status === "cancelled" ? { state: "idle", caption: `Stopped the ${a.name}`, badge: null } : { state: "think", caption: `Reviewing the ${a.name}`, badge: null };
         vizTick(ev, "agy", ok ? `finished in ${dur(ev.duration)}, ${plural(n, "file")} changed` : ev.limit ? `reached the usage limit of ${modelName(ev.limit.model)}` : statusText(ev.status).toLowerCase(), a.name);
         if (go) vizSend(`c:${a.task}`, a.chanD, COLORS.agy, "Result", true);
         break;
@@ -2420,7 +2649,7 @@
   function vizFile(name, task, ts) {
     let f = viz.files.get(name);
     if (!f) { f = { name, reads: 0, edits: 0, by: new Map(), at: 0 }; viz.files.set(name, f); }
-    if (!f.by.has(task)) f.by.set(task, { reads: 0, edits: 0, at: 0 });
+    if (!f.by.has(task)) f.by.set(task, { reads: 0, edits: 0, at: 0, mark: null, writing: false });
     const t = new Date(ts).getTime() || Date.now();
     f.at = t; f.by.get(task).at = t;
     return f;
@@ -2436,7 +2665,9 @@
       if (e.kind === "run_start") open.set(e.task, true);
       else if (e.kind === "run_end") open.set(e.task, false);
     }
-    return [...open].filter(([, on]) => on).map(([t]) => t);
+    // The task file has the last word: a stopped or crashed worker never wrote its run_end.
+    const known = new Map(state.tasks.map((t) => [t.id, t.status]));
+    return [...open].filter(([t, on]) => on && (!known.has(t) || known.get(t) === "running")).map(([t]) => t);
   }
   // Selected task; else every task in flight (assigned, running or in review) until approved;
   // else the latest task.
@@ -2463,7 +2694,7 @@
       if (ev === until) break;
       if (want.has(ev.task) || (ev.actor === "user" && !ev.task)) vizApply(ev, false);
     }
-    for (const a of viz.agents.values()) if (a.state === "busy" && !activeFromEvents().includes(a.task)) a.state = "done";
+    for (const a of viz.agents.values()) if (a.state === "busy" && !activeFromEvents().includes(a.task)) { a.state = "done"; a.active = null; }
     vizHeader();
     if (viz.on) { vizRender(); vizRenderTicker(); }
   }
@@ -2475,7 +2706,17 @@
     if (viz.replay) { mode.textContent = `Replaying at ${viz.speed}×`; mode.className = "mapmode replaying"; }
     else if (working) { mode.textContent = "Live"; mode.className = "mapmode live"; }
     else { const t = taskOf(ids[0]); mode.textContent = agents.length > 1 ? "Idle" : t ? statusText(t.status) : "Idle"; mode.className = "mapmode"; }
-    $("map-sum").textContent = agents.length > 1 ? `${plural(agents.length, "agent")}, ${working} working` : agents[0] ? `${agents[0].name}, ${agents[0].title}` : "";
+    const sum = $("map-sum"); sum.replaceChildren();
+    if (agents.length > 1) {
+      const by = {}; for (const a of agents) { const h = holderOf(a).h; by[h] = (by[h] || 0) + 1; }
+      const bits = [plural(agents.length, "task"), by.agent || by.checks ? `${(by.agent || 0) + (by.checks || 0)} working` : null, by.queue ? `${by.queue} waiting` : null, by.claude ? `${by.claude} with Claude` : null, by.done ? `${by.done} done` : null].filter(Boolean);
+      sum.append(document.createTextNode(bits.join(" · ")));
+      if (by.you) { sum.append(document.createTextNode(" · ")); const y = el("button", "needs", `${by.you} need${by.you === 1 ? "s" : ""} you`); y.type = "button"; y.title = "Show the next task that needs you (A)"; sum.append(y); }
+    } else if (agents[0]) {
+      const hw = holderOf(agents[0]);
+      sum.append(document.createTextNode(`${agents[0].name}, ${agents[0].title}`));
+      if (hw.h === "you") { sum.append(document.createTextNode(" · ")); const y = el("button", "needs", `Needs you: ${hw.why}`); y.type = "button"; sum.append(y); }
+    }
     const t = ids.length === 1 && taskOf(ids[0]);
     const replayable = Boolean(t && t.status !== "running");
     $("map-replay").textContent = viz.replay ? "Stop replay" : "Replay task";
@@ -2483,6 +2724,18 @@
     $("map-replay").title = replayable || viz.replay ? "" : "Select one finished task to replay it";
     $("map-prog").hidden = !viz.replay;
   }
+
+  // Frame and open the next task that needs you (after the one open now).
+  function nextNeedsYou() {
+    const list = agentsShown().filter((a) => holderOf(a).h === "you");
+    if (!list.length) return false;
+    const i = list.findIndex((a) => a.task === viz.sel);
+    const a = list[(i + 1) % list.length];
+    manual(); const b = agentBounds(a.task); if (b) fitView(b, true);
+    popOpen(a.task, true);
+    return true;
+  }
+  $("map-sum").addEventListener("click", (e) => { if (e.target.closest(".needs")) nextNeedsYou(); });
 
   // Live events from the stream.
   function vizLive(ev) {
@@ -2598,7 +2851,7 @@
     stageWas = { vw, vh };
     vizSchedule();
   }).observe($("stage"));
-  setInterval(() => { if (viz.on && !document.hidden && !$("map").contains(document.activeElement)) vizSchedule(); }, 5000); // fade old wires
+  setInterval(() => { if (viz.on && !document.hidden && !$("map").contains(document.activeElement)) vizSchedule(); }, 5000); // pick up status changes
 
   // ---------- update notice ----------
   // Claude Code only updates this plugin on its own when the user turns auto-update on,
