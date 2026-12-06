@@ -1,7 +1,7 @@
 {
   "name": "arcwright",
   "displayName": "Arcwright",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "description": "Claude plans, routes and reviews; a team of AI agents writes the code: Google Antigravity or any local model (Ollama, LM Studio, vLLM...). Live console with an interactive map, model control and a hardened sandbox.",
   "author": {
     "name": "Saifi-DEV-Ux",

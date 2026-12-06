@@ -788,23 +788,49 @@
 
   // ---------- API ----------
   const api = (path, opts = {}) => fetch(path, { ...opts, headers: { ...(opts.headers || {}), "X-AGB-Token": consoleKey } }).then(async (r) => {
-    const j = await r.json();
+    const j = await r.json().catch(() => ({}));
     if (r.status === 401) { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } }
-    if (!r.ok) throw new Error(j.error || r.statusText);
+    if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { code: j.code || (r.status === 401 ? "key" : "") });
     return j;
-  });
+  }, () => { throw Object.assign(new Error("The console is not reachable. Trying again…"), { code: "down" }); });
   const q = () => `project=${encodeURIComponent(state.project)}`;
 
+  const fillProjects = (projects) => {
+    const sel = $("project"); sel.textContent = "";
+    for (const p of projects) { const o = el("option", null, p.name); o.value = p.dir; o.title = p.dir; sel.append(o); }
+  };
   async function loadProjects() {
     const { projects } = await api("/api/projects");
-    const sel = $("project"); sel.textContent = "";
-    if (!projects.length) { sel.append(el("option", null, "No projects")); renderEmpty(true); setNow("Waiting for Claude to send a task", { idle: true }); return; }
-    for (const p of projects) { const o = el("option", null, p.name); o.value = p.dir; o.title = p.dir; sel.append(o); }
+    if (!projects.length) { const sel = $("project"); sel.textContent = ""; sel.append(el("option", null, "No projects")); renderEmpty(true); setNow("Waiting for Claude to send a task", { idle: true }); return false; }
+    fillProjects(projects);
     const want = params.get("project");
     const pick = projects.find((p) => want && p.dir.toLowerCase() === want.toLowerCase()) || projects[0];
-    sel.value = pick.dir;
+    $("project").value = pick.dir;
     openProject(pick.dir);
+    return true;
   }
+  // Until a project shows up (Claude has not sent a task yet) or while the console cannot
+  // be reached, keep asking, so the page fills in on its own instead of staying Offline.
+  // A missing or old key is the one thing a retry cannot fix: the page says so and waits.
+  let projTimer = 0;
+  async function bootProjects() {
+    clearTimeout(projTimer);
+    try { if (await loadProjects()) return; } catch (e) {
+      setNow(e.message, { idle: true });
+      if (e.code === "key") { $("conn").textContent = "Offline"; return; }
+    }
+    projTimer = setTimeout(bootProjects, 3000);
+  }
+  // Projects Claude starts working in later join the list without a reload.
+  async function refreshProjects() {
+    try {
+      const { projects } = await api("/api/projects");
+      const sel = $("project");
+      if (projects.map((p) => p.dir).join("|") === [...sel.options].map((o) => o.value).join("|")) return;
+      const cur = sel.value; fillProjects(projects); sel.value = cur;
+    } catch { /* the stream reports trouble */ }
+  }
+  setInterval(() => { if (state.project && !document.hidden) refreshProjects(); }, 15000);
   $("project").addEventListener("change", (e) => openProject(e.target.value));
 
   function openProject(dir) {
@@ -841,7 +867,17 @@
       for (const ev of batch) { state.events.push(ev); track(ev); if (matches(ev)) { renderEvent(ev); shown = true; } if (viz.booted) vizLive(ev); }
       afterRender(stick, shown);
     });
-    es.onerror = () => { document.body.classList.remove("connected"); $("conn").textContent = "Reconnecting"; viz.booted = false; };
+    es.onerror = () => {
+      document.body.classList.remove("connected"); $("conn").textContent = "Reconnecting"; viz.booted = false;
+      // The browser retries a dropped stream by itself, but gives up for good when the
+      // console answers with an error (it restarted, or its key changed). Find out which.
+      if (es.readyState !== EventSource.CLOSED) return;
+      const again = (ms) => setTimeout(() => { if (state.es === es) openProject(dir); }, ms);
+      api("/api/projects").then(() => again(1000), (e) => {
+        setNow(e.message, { idle: true });
+        if (e.code === "key") $("conn").textContent = "Offline"; else again(3000);
+      });
+    };
   }
 
   // ---------- header: what is happening right now ----------
@@ -2881,7 +2917,7 @@
   loadUpdate();
   if (params.get("view") === "map") vizShow(true);
   if (params.get("view") === "plan") showView("plan");
-  loadProjects().catch((e) => { setNow(e.message, { idle: true }); });
+  bootProjects();
 })();
 </script>
 </body>

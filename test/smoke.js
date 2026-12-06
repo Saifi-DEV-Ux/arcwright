@@ -107,6 +107,20 @@ async function consoleTests() {
     assert.equal(u.update_available, false, 'no notice when the check is off');
     step('console: state and live stream (and the update notice)');
 
+    // A second start (another Claude session, the IDE extension) finds the port taken and
+    // must leave the running console's key alone: replacing it left every link with a key
+    // the console refused, and the page empty and Offline. A key replaced anyway (an older
+    // version starting) is put back.
+    const second = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', 'server', 'console.js')], { env, timeout: 15000 });
+    assert.equal(second.status, 0, String(second.stderr));
+    assert.equal(fs.readFileSync(tokenFile, 'utf8').trim(), key, 'a second start replaced the running console\'s key');
+    r = await req('GET', `/api/state?${qp}`);
+    assert.equal(r.code, 200);
+    fs.writeFileSync(tokenFile, 'a'.repeat(48));
+    for (let i = 0; i < 30 && fs.readFileSync(tokenFile, 'utf8').trim() !== key; i++) await new Promise((res) => setTimeout(res, 200));
+    assert.equal(fs.readFileSync(tokenFile, 'utf8').trim(), key, 'the running console did not put its key back');
+    step('console: a second start keeps the running console\'s key, and a replaced key is put back');
+
     // History from before the live feed is rebuilt from the task files.
     const tlFile = path.join(project, '.bridge', 'timeline.ndjson');
     const saved = fs.readFileSync(tlFile, 'utf8');
@@ -708,6 +722,7 @@ async function updateTests() {
     s = await updates.check(dir, '2.2.0', { url });
     assert.equal(hits, 1, 'GitHub is asked at most once a day');
     assert.match(updates.noticeForClaude(dir, '2.2.0'), /Arcwright 9\.9\.9 is available \(installed: 2\.2\.0\)[\s\S]*auto-update/);
+    assert.match(updates.noticeForClaude(dir, '2.2.0'), /package-extension\.js --install/, 'Claude is told to update the IDE extension too');
     assert.equal(updates.noticeForClaude(dir, '9.9.9'), '', 'no note when up to date');
     body = JSON.stringify({ version: '<script>alert(1)</script>' });
     s = await updates.check(dir, '2.2.0', { url, force: true });

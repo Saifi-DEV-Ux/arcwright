@@ -2,7 +2,7 @@
   "name": "arcwright",
   "displayName": "Arcwright",
   "description": "Watch Claude and your agents build the project live, inside the editor: live console and map, status bar, files that open as they are edited, and changes highlighted.",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "publisher": "saifi-dev-ux",
   "license": "MIT",
   "repository": {

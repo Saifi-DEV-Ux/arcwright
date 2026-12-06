@@ -366,7 +366,16 @@ server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') { console.error(`Port ${PORT} is busy (the console may already be running).`); process.exit(0); }
   console.error(e); process.exit(1);
 });
-server.listen(PORT, HOST, () => console.log(`Arcwright console: http://localhost:${PORT}/?t=${TOKEN}`));
+server.listen(PORT, HOST, () => {
+  // The key is saved only now that this console owns the port: a start that found it
+  // taken exits above without touching the running console's key.
+  bridge.saveConsoleToken(TOKEN);
+  console.log(`Arcwright console: http://localhost:${PORT}/?t=${TOKEN}`);
+  // An older version of this file still saves its key before it finds the port taken.
+  // Put ours back, so Claude and the IDE extension keep opening the console with a key
+  // it accepts.
+  setInterval(() => { if (bridge.readConsoleToken() !== TOKEN) bridge.saveConsoleToken(TOKEN); }, 2000).unref();
+});
 
 // Is there a newer Arcwright? Asked at start and twice a day (GitHub is asked at most
 // once a day; see updates.js).

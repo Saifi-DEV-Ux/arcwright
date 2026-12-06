@@ -107,11 +107,19 @@ function setBusy(text, tooltip) {
 
 function port() { return Number(cfg().get('consolePort')) || 4590; }
 
+// The console is up and accepts the key on disk: it answers a nonce with an HMAC under
+// its key. A console whose key differs would show the panel empty and Offline.
 function ping() {
   return new Promise((resolve) => {
-    const req = http.get({ host: '127.0.0.1', port: port(), path: '/api/ping', headers: { host: `127.0.0.1:${port()}` }, timeout: 800 }, (res) => {
+    const nonce = require('crypto').randomBytes(16).toString('hex');
+    const req = http.get({ host: '127.0.0.1', port: port(), path: `/api/ping?nonce=${nonce}`, headers: { host: `127.0.0.1:${port()}` }, timeout: 2000 }, (res) => {
       let b = ''; res.on('data', (d) => { b += d; });
-      res.on('end', () => { try { resolve(JSON.parse(b).app === 'arcwright-console'); } catch { resolve(false); } });
+      res.on('end', () => {
+        try {
+          const j = JSON.parse(b), key = consoleKey();
+          resolve(j.app === 'arcwright-console' && Boolean(key) && j.proof === require('crypto').createHmac('sha256', key).update(nonce).digest('hex'));
+        } catch { resolve(false); }
+      });
     });
     req.on('timeout', () => { req.destroy(); resolve(false); });
     req.on('error', () => resolve(false));

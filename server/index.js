@@ -39,7 +39,7 @@ const consoleUrl = (projectDir) => {
 function pingConsole() {
   return new Promise((resolve) => {
     const nonce = require('crypto').randomBytes(16).toString('hex');
-    const req = http.get({ host: '127.0.0.1', port: CONSOLE_PORT, path: `/api/ping?nonce=${nonce}`, headers: { host: `127.0.0.1:${CONSOLE_PORT}` }, timeout: 800 }, (res) => {
+    const req = http.get({ host: '127.0.0.1', port: CONSOLE_PORT, path: `/api/ping?nonce=${nonce}`, headers: { host: `127.0.0.1:${CONSOLE_PORT}` }, timeout: 2000 }, (res) => {
       let body = ''; res.on('data', (d) => { body += d; });
       res.on('end', () => {
         try {

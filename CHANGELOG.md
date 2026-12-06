@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.6.2 (2026-12-06)
+
+A console that stays connected, and the IDE extension updated with the plugin.
+
+- **The console no longer stays empty and Offline while agents work**, mostly seen in Antigravity. Each start of the console made a new key and saved it before checking that the port was free. When a console was already running, a second start (another Claude session, the IDE extension, or a ping that took too long) replaced its key on disk and exited, so every link Claude or the IDE panel opened carried a key the running console refused. The key is now saved only once the console owns the port, and a running console puts its key back if an older version replaces it.
+- The IDE extension checks that the console accepts the key before opening the panel (as Claude's server already did), and both wait up to 2 s for the console to answer instead of 0.8 s.
+- The page keeps trying instead of staying Offline: while there is no project yet, or the console cannot be reached, it asks again every 3 seconds and fills in on its own when Claude sends the first task. Projects Claude starts later join the list without a reload. When the live stream is refused (the console restarted with a new key), the page says to open it again from Claude or the IDE instead of showing "Reconnecting" forever.
+- **The IDE extension is updated with the plugin**: the README's install section now tells Claude, when it installs or updates Arcwright, to install or update the Antigravity IDE extension too, from the plugin version it just installed, and to have the user reload the editor. The update note Claude gets when a new version is out says the same. The manual update steps add the extension command.
+- Test: a second console start keeps the running console's key, and a replaced key is put back.
+
 ## 2.6.1 (2026-12-06)
 
 A live map you can read at a glance, and a Stop button that stops.
