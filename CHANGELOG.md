@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+A live map you can read at a glance, and a Stop button that stops.
+
+- **Stop works**: the console's Stop button (in the header and in an agent's details) now stops the task the same way Claude's `arcwright_cancel` does, shows "Stopping…" while it works, and tells you when the stop could not be sent. When the stop ends the worker, the run is closed in the timeline as "Stopped by you" (or "by Claude"), so the header, the map and the task list no longer show the agent as still working.
+- **Live map redesigned**: each task gets its own lane, in plan order, with its agent card on the left and its files on the right, grouped in folder boxes (common prefixes cut, deep trees folded to two levels) and laid out to fill the screen instead of one long column. A file belongs to the first task that edited it; other tasks that touch it show their initials on its chip and a thin link to it. Files the agent only read are listed in a compact "Read only" box per lane.
+- Every chip says what happened to its file: **A** added, **M** modified, **D** deleted, **•** being written now, **–** started but not written. Long names are shortened in the middle so the extension and the end stay visible.
+- Agent cards show whose move it is (agent working, waiting, with Claude, **needs you**, done, stopped), the current step, model, fixes and "own copy", the files edited and read, and a strip of recent steps (reads, edits, commands, errors).
+- Lines are routed around boxes and cards: Claude's spine to each card, a dependency lane on the left for tasks that wait for others (green once the blocker is approved), and one live wire from a working agent to the file it is reading or writing.
+- **"N needs you"** in the map's header, and the **A** key, jump to the next task waiting for you (merge conflicts, conflict markers, a failed run, a usage limit) and open its details. The details now say whose move it is, what the task waits for, and list edited and read files with what happened to each.
+- Fit keeps the map clear of the zoom controls; dragging anywhere pans, the arrow keys pan, and the old drag-to-arrange layout (and its Reset button) is gone, since the layout now arranges itself.
+
 ## 2.6.0 (2026-12-02)
 
 Agents in their own copy, a queue for local models, a project map for small models, a plan board, session export, and a public leaderboard.

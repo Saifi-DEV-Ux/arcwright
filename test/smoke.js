@@ -302,8 +302,13 @@ async function fixTests() {
     assert.match(r.text, /Cancel sent/, r.text);
     r = await s2.call('arcwright_wait', { project_dir: dir, task_id: id, wait_seconds: 20 });
     assert.match(r.text, /Status: cancelled/, r.text);
+    // The run's end is in the live timeline, so the console stops showing the agent at work.
+    const ends = fs.readFileSync(path.join(dir, '.bridge', 'timeline.ndjson'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
+      .filter((e) => e.task === id && e.kind === 'run_end');
+    assert.equal(ends.length, 1, 'exactly one run_end');
+    assert.equal(ends[0].status, 'cancelled');
   } finally { s2.proc.kill(); }
-  step('fixes: cancel stops a running task through its own signal file');
+  step('fixes: cancel stops a running task through its own signal file, and ends its run in the timeline');
 
   // The timeline starts over past its size limit, keeping the previous one.
   const tl = path.join(dir, '.bridge', 'timeline.ndjson');

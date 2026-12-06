@@ -4,9 +4,9 @@
 
 Arcwright turns [Claude Code](https://claude.com/claude-code) into the architect of your project and a team of AI agents into its builders. Claude plans the work, writes a precise spec for each task, and assigns it to an agent with a role and a model it picks for the job: a [Google Antigravity](https://antigravity.google) agent for hard work, or a model running on your own machine (Ollama, LM Studio, vLLM...) for small, precise tasks. It then reviews every change and sends fixes until the work is right. A live console and an interactive map show the whole team at work, and let you steer it.
 
-![Live map: Claude assigns tasks to agents working in parallel, each with its role and model, and the files each one touches](docs/images/live-map.png)
+![Live map: one lane per task, each agent's card beside the files it edited in folder boxes, a live wire to the file being written, and the task that needs you marked in red](docs/images/live-map.png)
 
-<sub>Example: agents working in parallel on a sample project, one on a local model. Each card shows the agent's role, its model, its current step and its clock; files are wired to every agent that touched them.</sub>
+<sub>Example: four tasks of a sample plan. The UI agent is writing a file (live wire), the import agent's merge stopped on conflicts and needs you, the geometry agent is back with Claude for changes, and the docs writer waits for the geometry kernel. Each file is marked added (A), modified (M) or being written (•); initials on a chip show other agents that touched it.</sub>
 
 ## How it works
 
@@ -37,7 +37,7 @@ Arcwright turns [Claude Code](https://claude.com/claude-code) into the architect
 - **You decide which models are used.** Claude chooses by default; you can limit it to the models you allow (only local ones, for example) or set one model for every agent.
 - **Usage limits handled.** When a model runs out of quota or is rate limited mid-task, Arcwright says so, sets the model aside until it should be back, and Claude hands the task to another model, which builds on what is already done. Claude never takes over the coding itself.
 - **A real review loop.** Claude reads every change. With automatic checks on, Arcwright runs each task's tests as soon as its agent finishes and sends failures back to the agent, so Claude reviews work that already passes. Fixes continue the same agent conversation, so the agent keeps its context.
-- **You see everything, live.** Specs, every step, results and reviews stream into the console, an interactive map you can zoom, pan and rearrange, and your editor.
+- **You see everything, live.** Specs, every step, results and reviews stream into the console, an interactive map you can zoom and pan, and your editor.
 - **Nothing you can't undo.** In git projects every run is checkpointed: real line diffs for each task, and a one-click revert that never overwrites your own later edits.
 - **Routing that learns.** A private log of every run and review gives each model a track record on your machine, and Claude picks models on that evidence.
 - **Safe by design.** Local agents are confined to the project by a hardened sandbox, your settings live outside the project, the console needs a key, and agent output is framed as data for Claude. See [SECURITY.md](SECURITY.md).
@@ -239,10 +239,10 @@ It opens on its own with the first task, at `http://localhost:4590`. Ask Claude 
 ![Transcript: Claude's spec, every step of the agent with timings, its reply, the result and Claude's review](docs/images/transcript.png)
 
 - **Transcript.** One column, the speaker named on every message: Claude's spec, every step of the agent (read, edit, create, run, think) with its timing, the agent's reply, the files it changed, and Claude's review. Repeated steps fold into one line; files open in a viewer with one click.
-- **Live map.** Claude, one card per agent at work (role, model, current step, clock), and the files wired to the agents that touched them. Specs, results and reviews travel between Claude and each agent; reads and edits travel between agents and files. Replay any finished task at 1×, 4× or 16×.
-  - **A canvas you can move in:** scroll or pinch to zoom, drag the background to pan, Fit to frame everything. Drag agents, Claude and files to arrange them; the layout is saved per project, and Reset layout puts everything back.
-  - **Hover** an agent to light up its channel and files; **click** it for its details: status, model and why Claude chose it, current step, time, the files it touched, and Open transcript, Follow (the camera follows it) or Stop.
-  - Fully usable from the keyboard: Tab to each agent, Enter for details, arrows to move, + and - to zoom, F to fit.
+- **Live map.** One lane per task in plan order: the agent's card (role, model, current step, clock, whose move it is) and the files it edited, in folder boxes, each marked added, modified, deleted or being written, plus the files it only read. A live wire follows the file the agent is working on, a side lane shows which tasks wait for which, and **N needs you** (or the A key) jumps to the next task waiting for you. Replay any finished task at 1×, 4× or 16×.
+  - **A canvas you can move in:** scroll or pinch to zoom, drag to pan, Fit to frame everything. The layout arranges itself to fill the screen as tasks and files arrive.
+  - **Hover** an agent to light up its channel and files; **click** it (or one of its folder boxes) for its details: status, whose move it is, what it waits for, model and why Claude chose it, current step, time, the files it edited and read with what happened to each, and Open transcript, Follow (the camera follows it) or Stop.
+  - Fully usable from the keyboard: Tab to each agent, Enter for details, arrows to move, + and - to zoom, F to fit, A for the next task that needs you.
 - **Agent settings.** By default Claude chooses a model for each task and says why. Tick the models Claude may use to limit its choice (only local models, for example), or set one model for every agent. Also: the mode, whether terminal commands are allowed, automatic checks, and a time limit. Your choices override Claude's, and Claude is told which ones you set.
 - **Plan board.** A third view puts every task in a column (Waiting, Working, In review, Done, Stopped), with the tasks each one waits for, so a whole plan reads at a glance; click a card to open its transcript.
 - **Export.** One click saves a task as a single HTML file: its spec, every run and step with timings, checks, Claude's follow-ups and reviews. File contents are left out and paths are relative, so it is safe to attach to a pull request.
