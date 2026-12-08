@@ -104,7 +104,7 @@ function makeSandbox(projectDir, { taskId } = {}) {
     }
     if (f[0] === fold(BRIDGE_DIR)) {
       const [, sub, name, extra] = f;
-      const mineSpec = (n) => !own || n === `${own}.md` || new RegExp(`^${own.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.followup-\\d+\\.md$`).test(n);
+      const mineSpec = (n) => !own || n === `${own}.md` || n === `${own}.role.md` || new RegExp(`^${own.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.followup-\\d+\\.md$`).test(n);
       const ok = access === 'read'
         ? !extra && (!sub || (sub === 'tasks' && (!name || mineSpec(name))) || (sub === 'reports' && (!name || !own || name === `${own}.md`)))
         : !extra && sub === 'reports' && Boolean(name) && (own ? name === `${own}.md` : /\.md$/.test(name));

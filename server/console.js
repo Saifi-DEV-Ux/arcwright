@@ -14,6 +14,7 @@ const bridge = require('./bridge');
 const providers = require('./providers');
 const { makeSandbox } = require('./harness');
 const updates = require('./updates');
+const team = require('./team');
 const pkg = require('../package.json');
 
 const PORT = Number(process.env.AGB_CONSOLE_PORT) || 4590;
@@ -93,7 +94,8 @@ function projectState(projectDir) {
     const followups = fs.existsSync(p.tasks)
       ? fs.readdirSync(p.tasks).filter((f) => f.startsWith(`${id}.followup-`)).length : 0;
     return {
-      id, title: m.title, agent: m.agent || null, status: m.status, created_at: m.created_at, updated_at: m.updated_at,
+      id, title: m.title, agent: m.agent || null, role: typeof m.role === 'string' && team.ROLE_ID.test(m.role) ? m.role : undefined,
+      status: m.status, created_at: m.created_at, updated_at: m.updated_at,
       depends_on: Array.isArray(m.depends_on) ? m.depends_on.filter((d) => typeof d === 'string') : undefined,
       queued_model: m.queue && m.queue.opts && typeof m.queue.opts.model === 'string' ? m.queue.opts.model : undefined,
       isolation: m.isolation === 'worktree' ? 'worktree' : undefined, merged: m.merged ? true : undefined, discarded: m.discarded ? true : undefined,
@@ -115,7 +117,20 @@ function projectState(projectDir) {
       notes: m.notes || [],
     };
   }).filter(Boolean);
-  return { project: { dir: projectDir, name: path.basename(projectDir) }, config: bridge.readConfig(projectDir), tasks };
+  return { project: { dir: projectDir, name: path.basename(projectDir) }, config: bridge.readConfig(projectDir), tasks, team: teamState(projectDir) };
+}
+
+// The team for the console: roles, skill sizes and lesson counts, whether it checks out,
+// and the history of skill changes (newest first), each marked when it can be undone.
+function teamState(projectDir) {
+  let t;
+  try { t = team.summary(projectDir, bridge.timelineKey()); } catch { t = null; }
+  if (!t) return null;
+  const history = bridge.skillChanges(projectDir).slice(0, 100).map((e) => ({
+    change: e.change, ts: e.ts, actor: e.actor, reason: e.reason, role: e.role, file: e.file, task: e.task, line: e.line, undo_of: e.undo_of,
+    undoable: t.ok && typeof e.before === 'string' && Boolean(t.skills[e.file]) && t.skills[e.file].hash === e.after_hash,
+  }));
+  return { ...t, history };
 }
 
 function stateSignature(projectDir) {
@@ -128,6 +143,7 @@ function stateSignature(projectDir) {
     }
   } catch { /* none yet */ }
   try { sig += `cfg:${fs.statSync(bridge.configFile(projectDir)).mtimeMs}`; } catch { /* none */ }
+  try { sig += `team:${fs.statSync(team.teamFile(projectDir)).mtimeMs}`; } catch { /* no team */ }
   return sig;
 }
 
@@ -230,7 +246,7 @@ function stream(req, res, projectDir) {
       carry = lines.pop();
       if (skipPartial) { lines.shift(); skipPartial = false; }
       const events = [];
-      for (const l of lines) { if (l.trim()) { try { const e = JSON.parse(l); if (bridge.trustedEvent(e, key)) events.push(e); } catch { /* skip */ } } }
+      for (const l of lines) { if (l.trim()) { try { const e = JSON.parse(l); if (bridge.trustedEvent(e, key)) { if (e.kind === 'skill_change') delete e.before; events.push(e); } } catch { /* skip */ } } }
       if (events.length) send('timeline', events);
     } finally { fs.closeSync(fd); }
   };
@@ -246,7 +262,7 @@ function stream(req, res, projectDir) {
     const text = fs.readFileSync(file, 'utf8').slice(0, st.size);
     offset = Buffer.byteLength(text, 'utf8');
     const events = [];
-    for (const l of text.split('\n')) { if (l.trim()) { try { const e = JSON.parse(l); if (bridge.trustedEvent(e, key)) events.push(e); } catch { /* skip */ } } }
+    for (const l of text.split('\n')) { if (l.trim()) { try { const e = JSON.parse(l); if (bridge.trustedEvent(e, key)) { if (e.kind === 'skill_change') delete e.before; events.push(e); } } catch { /* skip */ } } }
     send('timeline', backfill(projectDir, events));
   } catch {
     send('timeline', backfill(projectDir, []));
@@ -349,6 +365,14 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const id = bridge.resolveTaskId(projectDir, String(body.task || ''));
       return json(res, 200, bridge.rollback(projectDir, id, { by: 'user' }));
+    }
+    if (req.method === 'GET' && url.pathname === '/api/team/skill') {
+      return json(res, 200, { text: team.skillText(projectDir, String(url.searchParams.get('path') || '')) });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/team/undo') {
+      const body = await readBody(req);
+      if (typeof body.change !== 'string' || !/^[a-f0-9]{12}$/.test(body.change)) return json(res, 400, { error: 'Unknown change' });
+      return json(res, 200, bridge.undoSkillChange(projectDir, body.change));
     }
     if (req.method === 'POST' && url.pathname === '/api/cancel') {
       const body = await readBody(req);
