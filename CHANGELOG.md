@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.0 (2026-12-08)
+
+Large tasks split among sub-agents that work at the same time.
+
+- **Sub-agents for large tasks**: Antigravity agents are now told to split a task with independent parts among sub-agents of their own (`define_subagent`, `invoke_subagent`), which work at the same time on separate files, while the agent ties the pieces together and runs the checks. One agent building a large task step by step could take an hour and a half. Small tasks, and tasks where each step needs the previous one, are still done by the agent alone; local models get the brief as before.
+- Files written by sub-agents do not appear in the agent's own stream, so they were left out of the task's changes. When a run hands work to sub-agents, its changes now include them: every change in the task's own copy, and in a shared folder every change no other task wrote while it ran.
+- The console shows each hand-off ("Handing work to a sub-agent") and sub-agent set-up with its name; Antigravity's `subagent` steps were not shown before.
+- Skill: list the parts that can be built in parallel, with their files, in the spec of a large task.
+
 ## 2.6.2 (2026-12-06)
 
 A console that stays connected, and the IDE extension updated with the plugin.

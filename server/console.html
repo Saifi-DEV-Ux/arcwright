@@ -764,14 +764,15 @@
     [/search/, "search", "Searched", "Searching", false],
     [/^(run_command|send_command_input|command_status)$/, "run", "Ran", "Running", false],
     [/^(read_url_content|open_browser_url)$|browser/, "globe", "Browsed", "Browsing", false],
-    [/subagent/, "split", "Delegated", "Delegating", false],
+    [/define_subagent/, "split", "Set up a sub-agent", "Setting up a sub-agent", false],
+    [/subagent/, "split", "Handed work to a sub-agent", "Handing work to a sub-agent", false],
     [/permission/, "shield", "Asked permission", "Asking permission", false],
   ];
   function describe(name, params, live) {
     const hit = TOOLS.find(([re]) => re.test(name || "")) || [null, "dot", name || "Worked", name || "Working", false];
     const p = params || {};
     const raw = p.Path || p.AbsolutePath || p.TargetFile || p.File || p.FilePath || p.CommandLine || p.Command
-      || p.Query || p.SearchPath || p.DirectoryPath || p.Url || p.SearchDirectory || p.Pattern || "";
+      || p.Query || p.SearchPath || p.DirectoryPath || p.Url || p.SearchDirectory || p.Pattern || p.Name || "";
     const target = typeof raw === "string" ? rel(raw) : JSON.stringify(raw);
     return { icon: hit[1], verb: live ? hit[3] : hit[2], target, isFile: hit[4] && Boolean(target), writes: hit[1] === "write" || hit[1] === "edit" };
   }

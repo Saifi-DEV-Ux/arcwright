@@ -47,6 +47,11 @@ setTimeout(() => {
     fs.writeFileSync(extra, '{}\n');
     step(4, { state: 'DONE', step_type: 'tool', tool_name: 'write_to_file', tool_info: { name: 'write_to_file', parameters: { Path: extra } } });
   }
+  if (process.env.FAKE_AGY_SUBAGENT) { // a sub-agent writes a file: only the hand-off shows in the stream
+    step(5, { state: 'ACTIVE', step_type: 'subagent', tool_name: 'invoke_subagent' });
+    fs.writeFileSync(process.env.FAKE_AGY_SUBAGENT, 'written by a sub-agent\n');
+    step(5, { state: 'DONE', step_type: 'subagent', tool_name: 'invoke_subagent' });
+  }
   if (model) fs.writeFileSync('model-used.txt', model);
   if (report) {
     fs.mkdirSync(path.dirname(report), { recursive: true });
