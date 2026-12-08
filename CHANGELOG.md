@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Team tab: a sub-agent that a role's agent started shows Working while the task runs, and Done (or stopped) once the run is over. It used to show Done seconds after it started, because a hand-off step ends as soon as the sub-agent starts. The "Profile" label stays inside its card, and the bar joining the roles runs only from the first role to the last.
+- Console: Antigravity's plan updates read "Updating its plan" instead of `update_steps`. Any other tool the console has no name for reads "Used" plus its name in words, never its raw id.
+- README: new screenshots of the transcript, the Team tab and the IDE panel, taken from a real project built by agents.
+
 ## 2.8.0 (2026-12-08)
 
 - **A team for the project**: for a plan of several tasks, Claude reads the project and proposes a small team sized to it (at most 6 roles). Each role has a name, a default model, the files it owns and a short skill file with the project's conventions for that role; Antigravity roles can have sub-agent profiles with their own skills. The user approves the team, Claude saves it with the new `arcwright_team` tool in `.bridge/team/`, and dispatches with `role` instead of `agent`.

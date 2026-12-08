@@ -219,6 +219,8 @@ You see the team and approve it before anything starts; Claude then saves it wit
 
 **The Team tab.** The console shows the team as an org chart: you on top, with the tasks that need you; Claude under you, with its review queue; then each role with what it is working on, its skills and lesson count, and the sub-agents its agent started, live. Open a role to read its skill files and their history (who changed what, when, and why), and undo any change.
 
+![Team tab: you, then Claude with one report in its review queue, then a Core developer and a UI developer with their models, files, skills and lesson count; the UI developer's three sub-agents are working](docs/images/team.png)
+
 ## Automatic checks
 
 Claude can give each task the commands that prove it works: its tests, a build, a linter (`checks: ["npm test"]`). Turn on **Automatic checks** in the console's agent settings, and:
@@ -254,7 +256,7 @@ If a limit resets sooner, tell Claude and it will use the model again.
 
 It opens on its own with the first task, at `http://localhost:4590`. Ask Claude to call `arcwright_console` for a link, or run `node server/console.js`, which prints one. The link carries the console's key; without it the page shows nothing.
 
-![Transcript: Claude's spec, every step of the agent with timings, its reply, the result and Claude's review](docs/images/transcript.png)
+![Transcript: Claude's review asks for changes and adds a lesson to the role's skill, then its fixes and the agent's second run, step by step with timings, beside the agent settings](docs/images/transcript.png)
 
 - **Transcript.** One column, the speaker named on every message: Claude's spec, every step of the agent (read, edit, create, run, think) with its timing, the agent's reply, the files it changed, and Claude's review. Repeated steps fold into one line; files open in a viewer with one click.
 - **Live map.** One lane per task in plan order: the agent's card (role, model, current step, clock, whose move it is) and the files it edited, in folder boxes, each marked added, modified, deleted or being written, plus the files it only read. A live wire follows the file the agent is working on, a side lane shows which tasks wait for which, and **N needs you** (or the A key) jumps to the next task waiting for you. Replay any finished task at 1×, 4× or 16×.
@@ -270,7 +272,7 @@ It opens on its own with the first task, at `http://localhost:4590`. Ask Claude 
 
 ### Inside Antigravity IDE
 
-<img src="docs/images/ide-panel-light.png" alt="The console in a narrow side panel, light theme: Claude at the top and one card per agent with its files" width="300" align="right">
+<img src="docs/images/ide-panel-light.png" alt="The console in a narrow side panel, light theme: the agent's report, then Finished in 3m 18s with the files it added and modified" width="300" align="right">
 
 The extension in `extension/` puts the work in front of you while you code:
 
