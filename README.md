@@ -205,6 +205,10 @@ When Claude approves the task, its changes are merged into your project file by 
 
 Claude can send a whole plan at once. A task given `depends_on: ["001", "002"]` waits (**Waiting** in the console) while the tasks it builds on are being done and reviewed, and starts on its own as soon as Claude approves the last of them, so every step builds on reviewed work. Tasks without dependencies run in parallel as before. A waiting task can be cancelled, and its saved settings are signed, so nothing changed in its task file can alter how it starts.
 
+## Sub-agents inside a task
+
+A large task no longer has to be built step by step by one agent. Antigravity agents are told to split a task with independent parts (separate files, modules, screens or test suites) among sub-agents of their own, which work at the same time, each on its own files, while the agent ties the pieces together and runs the checks. Claude helps by listing those parts and their files in the spec. Files the sub-agents change are credited to the task like the agent's own (in a shared folder, unless another task wrote the same file meanwhile), and the console shows each hand-off. Small tasks, and tasks where each step needs the previous one, are still done by the agent alone. Local models have no sub-agents.
+
 ## Automatic checks
 
 Claude can give each task the commands that prove it works: its tests, a build, a linter (`checks: ["npm test"]`). Turn on **Automatic checks** in the console's agent settings, and:

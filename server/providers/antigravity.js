@@ -50,8 +50,9 @@ function streamToTimeline(e) {
     if (s.step_type === 'agent_response') {
       return s.text_delta ? { kind: 'text', ...base, text: s.text_delta } : { kind: 'thinking', ...base };
     }
-    if (s.step_type === 'tool') {
-      return { kind: 'tool', ...base, tool: s.tool_name || s.tool_info?.name, params: trimParams(s.tool_info?.parameters) };
+    // A hand-off to a sub-agent comes as its own step type; it is shown and counted like a tool.
+    if (s.step_type === 'tool' || s.step_type === 'subagent') {
+      return { kind: 'tool', ...base, tool: s.tool_name || s.tool_info?.name || (s.step_type === 'subagent' ? 'invoke_subagent' : undefined), params: trimParams(s.tool_info?.parameters) };
     }
     return { kind: 'step', ...base, step_type: s.step_type };
   }

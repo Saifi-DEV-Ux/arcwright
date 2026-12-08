@@ -1197,6 +1197,30 @@ function benchTests() {
       step('long task: returns running, then arcwright_wait collects it');
     } finally { s2.proc.kill(); }
 
+    // Sub-agents: an Antigravity agent is told to split a large task among sub-agents; a
+    // local model is not. Files a sub-agent writes never show in the agent's stream, yet are
+    // the task's, unless another task wrote the same file while it ran.
+    const bridgeMod = require('../server/bridge');
+    assert.match(bridgeMod.firstPrompt('001-x', 'Dev', true), /define_subagent[\s\S]*invoke_subagent/);
+    assert.match(bridgeMod.firstPrompt('001-x', 'Dev', true), /^8\. Finish/m, 'steps are numbered in order');
+    assert(!/subagent/.test(bridgeMod.firstPrompt('001-x', 'Dev', false)), 'local models get no sub-agent step');
+    const sSub = startServer({ FAKE_AGY_DELAY_MS: '2500', FAKE_AGY_SUBAGENT: 'by-subagent.txt' });
+    try {
+      await sSub.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } });
+      let r = await sSub.call('arcwright_dispatch', { title: 'Large task', model: 'fake-model', spec: 'x', wait_seconds: 0 });
+      const subId = r.text.match(/^Task (\S+):/)[1];
+      // Meanwhile another task writes a file in the same folder.
+      fs.writeFileSync(path.join(project, 'by-other-task.txt'), 'other\n');
+      bridgeMod.appendTimeline(project, { actor: 'antigravity', task: '999-other', run: 1, kind: 'tool', tool: 'write_to_file', state: 'DONE', params: { Path: path.join(project, 'by-other-task.txt') } });
+      r = await sSub.call('arcwright_wait', { task_id: subId, wait_seconds: 30 });
+      assert.match(r.text, /Status: awaiting_review/, r.text);
+      assert.match(r.text, /by-subagent\.txt/, 'a file written by a sub-agent must be credited to the task');
+      assert(!/by-other-task\.txt/.test(r.text), 'a file another task wrote meanwhile must not be credited');
+      const tl = fs.readFileSync(path.join(project, '.bridge', 'timeline.ndjson'), 'utf8');
+      assert(tl.split('\n').some((l) => l.includes(`"task":"${subId}"`) && l.includes('"tool":"invoke_subagent"')), 'the hand-off shows in the timeline');
+      step('sub-agents: Antigravity agents are told to delegate, sub-agent files are credited, other tasks\' files are not');
+    } finally { sSub.proc.kill(); }
+
     const s3 = startServer({ FAKE_AGY_FAIL: '1' });
     try {
       await s3.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } });
