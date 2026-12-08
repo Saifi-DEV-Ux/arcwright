@@ -188,6 +188,66 @@
   .pcol .empty, .board > .empty { color: var(--text-3); font-size: 12px; padding: 6px 0; margin: 0; }
   @media (max-width: 1180px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .board { grid-template-columns: minmax(0, 1fr); } .planview { padding: 14px; } }
+  /* Team: an org chart (you, Claude, the roles and their sub-agents) and a role's skills. */
+  .teamview { flex: 1; min-height: 0; overflow: auto; padding: 22px 28px 48px; }
+  .teamview[hidden] { display: none; }
+  .org { max-width: 1120px; margin: 0 auto; }
+  .org .empty { color: var(--text-3); font-size: 13px; max-width: 560px; margin: 24px auto; text-align: center; line-height: 1.5; }
+  .org .alert { border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); background: var(--tint-warn); border-radius: var(--r); padding: 10px 12px; font-size: 13px; margin: 0 auto 18px; max-width: 760px; }
+  .tier { display: flex; justify-content: center; }
+  .vline { width: 1px; height: 22px; background: var(--edge); margin: 0 auto; }
+  .ocard { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 12px 14px; min-width: 0; text-align: left; color: inherit; }
+  .ocard.head { width: min(420px, 100%); }
+  .ocard.lead { border-color: color-mix(in srgb, var(--claude) 60%, transparent); box-shadow: inset 3px 0 0 var(--claude); }
+  .ocard h3 { margin: 0; font-size: 14px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .ocard h3 .sub { font-weight: 400; color: var(--text-3); font-size: 12px; }
+  .ocard .line { color: var(--text-2); font-size: 12.5px; margin: 6px 0 0; }
+  .ocard .mono { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); overflow-wrap: anywhere; }
+  .ocard ul.q { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+  .ocard ul.q button { all: unset; cursor: pointer; display: block; font-size: 12.5px; color: var(--text); padding: 3px 6px; margin: 0 -6px; border-radius: 4px; overflow-wrap: anywhere; }
+  .ocard ul.q button:hover { background: var(--raised); }
+  .ocard ul.q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .ocard ul.q .t { color: var(--text-3); margin-right: 6px; font-family: var(--mono); font-size: 11.5px; }
+  .ocard.you .count { color: var(--warn); font-weight: 600; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; border-top: 1px solid var(--edge); padding-top: 22px; position: relative; }
+  .rcol { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .rcol::before { content: ""; position: absolute; top: -22px; left: 50%; width: 1px; height: 22px; background: var(--edge); }
+  .rcol .ocard { box-shadow: inset 3px 0 0 var(--agy); }
+  .rcol .ocard.idle { box-shadow: inset 3px 0 0 var(--line-strong); }
+  .rcol .now { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--text-2); }
+  .rcol .now .ring { width: 9px; height: 9px; flex: none; }
+  .rcol .skills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .rcol .skills button, .rcol .open { font: inherit; font-size: 11.5px; color: var(--text-2); background: none; border: 1px solid var(--line-strong); border-radius: 10px; padding: 1px 7px; cursor: pointer; }
+  .rcol .skills button:hover, .rcol .open:hover { color: var(--text); border-color: var(--control); }
+  .rcol .open { margin-top: 10px; border-radius: var(--r); padding: 3px 9px; font-size: 12px; }
+  .subs { display: grid; gap: 6px; margin: 0 0 0 18px; padding: 10px 0 0 14px; border-left: 1px dashed var(--edge); }
+  .subcard { border: 1px dashed var(--line-strong); border-radius: 6px; padding: 6px 9px; font-size: 12px; color: var(--text-2); }
+  .subcard b { color: var(--text); font-weight: 600; }
+  .subcard .st { float: right; font-size: 11px; color: var(--text-3); }
+  .subcard.working { border-style: solid; border-color: color-mix(in srgb, var(--agy) 60%, transparent); }
+  .subcard.working .st { color: var(--agy); }
+  .subcard.done .st { color: var(--ok); }
+  .subcard.failed .st { color: var(--bad); }
+  .others { margin-top: 26px; color: var(--text-3); font-size: 12.5px; }
+  .rolepanel { max-width: 1120px; margin: 26px auto 0; border-top: 1px solid var(--line); padding-top: 18px; }
+  .rolepanel[hidden] { display: none; }
+  .rolepanel .rph { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .rolepanel h2 { margin: 0; font-size: 15px; }
+  .rolepanel .x { margin-left: auto; }
+  .rolepanel .cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 22px; margin-top: 12px; }
+  .rolepanel .ftabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .rolepanel .ftabs button { font: inherit; font-size: 12px; background: none; border: 1px solid var(--line-strong); color: var(--text-2); border-radius: var(--r); padding: 2px 8px; cursor: pointer; }
+  .rolepanel .ftabs button[aria-pressed="true"] { color: var(--text); border-color: var(--text-2); }
+  .rolepanel pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; line-height: 1.55; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; max-height: 460px; overflow: auto; }
+  .rolepanel h3 { font-size: 12.5px; color: var(--text-2); margin: 0 0 8px; font-weight: 600; }
+  .rolepanel ol.hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rolepanel ol.hist li { font-size: 12.5px; color: var(--text-2); border-left: 2px solid var(--line-strong); padding: 2px 0 2px 10px; overflow-wrap: anywhere; }
+  .rolepanel ol.hist li.claude { border-left-color: var(--claude); }
+  .rolepanel ol.hist .w { color: var(--text-3); font-size: 11.5px; display: block; }
+  .rolepanel ol.hist button { font: inherit; font-size: 11.5px; margin-top: 4px; background: none; border: 1px solid var(--line-strong); color: var(--text-2); border-radius: var(--r); padding: 1px 8px; cursor: pointer; }
+  .rolepanel ol.hist button:hover { color: var(--text); border-color: var(--control); }
+  @media (max-width: 860px) { .rolepanel .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .teamview { padding: 14px; } .subs { margin-left: 8px; } }
   .mapbar { display: flex; align-items: center; gap: 12px; padding: 12px 28px 4px; flex-wrap: wrap; min-height: 44px; }
   .mapmode { font-size: 12px; font-weight: 600; color: var(--text-3); border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
   .mapmode.live { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
@@ -529,11 +589,16 @@
         <button type="button" role="tab" id="tab-transcript" aria-controls="feed" aria-selected="true">Transcript</button>
         <button type="button" role="tab" id="tab-map" aria-controls="mapview" aria-selected="false" tabindex="-1">Live map</button>
         <button type="button" role="tab" id="tab-plan" aria-controls="planview" aria-selected="false" tabindex="-1">Plan</button>
+        <button type="button" role="tab" id="tab-team" aria-controls="teamview" aria-selected="false" tabindex="-1">Team</button>
       </div>
     </div>
     <div class="feed" id="feed" role="log" aria-live="off" aria-label="Transcript"></div>
     <div class="planview" id="planview" role="tabpanel" aria-labelledby="tab-plan" hidden>
       <div class="board" id="board"></div>
+    </div>
+    <div class="teamview" id="teamview" role="tabpanel" aria-labelledby="tab-team" hidden>
+      <div class="org" id="org"></div>
+      <section class="rolepanel" id="rolepanel" aria-labelledby="rp-title" hidden></section>
     </div>
     <div class="mapview" id="mapview" role="tabpanel" aria-labelledby="tab-map" hidden>
       <div class="mapbar">
@@ -609,6 +674,13 @@
       </select>
     </label>
     <p class="help" id="checks-help"></p>
+    <label class="field"><span>Lessons from reviews</span>
+      <select id="cfg-lessons" aria-describedby="lessons-help">
+        <option value="">On</option>
+        <option value="false">Off</option>
+      </select>
+    </label>
+    <p class="help" id="lessons-help">When Claude asks for changes, it can add one line to the role's skills so the next task does not repeat the mistake. You see each lesson in the Team view and can undo it.</p>
     <label class="field"><span>Time limit per run, in minutes</span>
       <input type="number" id="cfg-timeout" min="1" max="240" placeholder="30">
     </label>
@@ -865,7 +937,7 @@
       }
       const stick = nearBottom();
       let shown = false;
-      for (const ev of batch) { state.events.push(ev); track(ev); if (matches(ev)) { renderEvent(ev); shown = true; } if (viz.booted) vizLive(ev); }
+      for (const ev of batch) { state.events.push(ev); track(ev); if (matches(ev)) { renderEvent(ev); shown = true; } if (viz.booted) vizLive(ev); if (ev.tool === "invoke_subagent" || ev.kind === "skill_change" || ev.kind === "run_start" || ev.kind === "run_end") teamSoon(); }
       afterRender(stick, shown);
     });
     es.onerror = () => {
@@ -972,12 +1044,15 @@
       state.lastStatus.set(t.id, t.status);
     }
     state.tasks = s.tasks; state.config = s.config || {};
+    // A skill changed on disk (a lesson, an undo, a new save): read it again when shown.
+    const was = state.team; state.team = s.team || null;
+    if (was && state.team && typeof team !== "undefined") for (const [f, i] of Object.entries(state.team.skills || {})) if (!was.skills[f] || was.skills[f].hash !== i.hash) team.text.delete(f);
     for (const t of s.tasks) {
       const a = viz.agents.get(t.id);
       if (a && a.state === "busy" && t.status !== "running") { a.state = "warn"; a.caption = statusText(t.status); a.badge = "warn"; a.ended = a.ended || new Date().toISOString(); a.active = null; vizSchedule(); }
     }
     if (viz.on) vizHeader();
-    renderTasks(); renderConfig(); renderHead(); renderStats(); renderDocs(); renderNow(); renderPlan();
+    renderTasks(); renderConfig(); renderHead(); renderStats(); renderDocs(); renderNow(); renderPlan(); teamSoon();
   }
 
   function statusIcon(status) {
@@ -1280,6 +1355,7 @@
     setCmdHelp();
     $("cfg-checks").value = c.run_checks === true ? "true" : "";
     setChecksHelp();
+    $("cfg-lessons").value = c.lessons === false ? "false" : "";
     $("cfg-timeout").value = c.timeout_minutes || "";
   }
   $("cfg-mode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v, true); });
@@ -1332,6 +1408,7 @@
     if (checksOn) body.run_checks = true;
     if (checksOn && !(state.config && state.config.run_checks === true)
       && !confirm("Run each task's checks (tests, build) automatically when its agent finishes? They run code the agent wrote. Only do this for a project you trust.")) return;
+    if ($("cfg-lessons").value === "false") body.lessons = false;
     const t = Number($("cfg-timeout").value); if (t) body.timeout_minutes = t;
     try {
       const { config } = await api(`/api/config?${q()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -1475,6 +1552,13 @@
       return;
     }
     if (ev.kind === "cancel") { note(`stopped ${ev.task}.`, a === "user" ? "You" : "Claude"); return; }
+    if (a === "claude" && ev.kind === "team") { note(`staffed the project: ${(ev.roles || []).map((r) => r.name).join(", ")}. See the Team tab.`, "Claude"); return; }
+    if (ev.kind === "skill_change" && (a === "user" || a === "claude")) {
+      if (ev.reason === "lesson") note(`added a lesson to ${ev.role}: ${String(ev.line || "").replace(/^- [^:]*: /, "")}`, "Claude");
+      else if (ev.reason === "undo") note(`undid a change to the ${ev.file} skill.`, a === "user" ? "You" : "Claude");
+      else note(`${ev.reason === "new" ? "created" : "updated"} the ${ev.file} skill.`, "Claude");
+      return;
+    }
     if (a === "claude" && ev.kind === "queued") { note(`queued ${ev.task}: it starts once ${(ev.waiting || ev.depends_on || []).join(", ")} ${(ev.waiting || []).length === 1 ? "is" : "are"} approved.`, "Claude"); return; }
     if (a === "claude" && ev.kind === "unqueued") { note(ev.error ? `could not start ${ev.task}: ${ev.error}` : `started ${ev.task}: ${(ev.depends_on || []).join(", ")} approved.`, "Arcwright"); return; }
     if (ev.kind === "merge" && (a === "user" || a === "claude")) {
@@ -1493,6 +1577,7 @@
       const parts = [c.model ? `model ${c.model}` : "default model", c.mode ? `${c.mode} mode` : null,
         typeof c.allow_commands === "boolean" ? (c.allow_commands ? "commands allowed" : "commands blocked") : null,
         c.run_checks ? "automatic checks" : null,
+        c.lessons === false ? "no lessons" : null,
         c.timeout_minutes ? `${c.timeout_minutes} min limit` : null].filter(Boolean);
       note(`set the agent to ${parts.join(", ")}.`, "You"); return;
     }
@@ -1615,7 +1700,7 @@
       case "result":
         r.tokens = ev.usage?.total_tokens || 0;
         if (ev.denied && ev.denied.length && !r.b.querySelector(".notice.warn")) {
-          r.b.append(el("div", "notice warn", `Blocked: ${ev.denied.map((d) => d.display_name || d.action).join(", ")}. To let agents run commands, change Terminal commands in the agent settings.`));
+          r.b.append(el("div", "notice warn", `Blocked: ${ev.denied.map((d) => d.display_name || d.action).join(", ")}. The agent stopped at a terminal command it was not allowed to run, maybe before finishing. To let agents run commands (tests, builds), set Terminal commands to Allow in the agent settings.`));
         }
         return;
       case "run_end": {
@@ -2820,13 +2905,14 @@
     vizHeader();
   }
 
-  // Three views: the transcript, the live map and the plan board.
-  const VIEWS = ["transcript", "map", "plan"];
+  // Four views: the transcript, the live map, the plan board and the team.
+  const VIEWS = ["transcript", "map", "plan", "team"];
   let view = "transcript";
   function showView(v) {
     view = v; viz.on = v === "map";
     for (const k of VIEWS) { const tab = $(`tab-${k}`); tab.setAttribute("aria-selected", String(k === v)); tab.tabIndex = k === v ? 0 : -1; }
-    $("feed").hidden = v !== "transcript"; $("mapview").hidden = v !== "map"; $("planview").hidden = v !== "plan"; $("jump").hidden = true;
+    $("feed").hidden = v !== "transcript"; $("mapview").hidden = v !== "map"; $("planview").hidden = v !== "plan"; $("teamview").hidden = v !== "team"; $("jump").hidden = true;
+    if (v === "team") renderTeam();
     $("center").classList.toggle("maponly", v !== "transcript");
     const u = new URLSearchParams(location.search); if (v === "transcript") u.delete("view"); else u.set("view", v); history.replaceState(null, "", `/?${u}`);
     if (v === "map") requestAnimationFrame(() => { viz.g = null; vizRebuild(); });
@@ -2874,6 +2960,189 @@
     renderTasks(); renderHead(); renderStats(); renderDocs(); rebuildFeed();
     showView("transcript");
   });
+  // ---------- team: who works for whom ----------
+  // You on top, Claude (the technical lead, with its review queue) under you, then the
+  // roles Claude staffed the project with, each with its sub-agents. A role opens its
+  // skill files and their history, where you can undo a change.
+  const team = { open: null, file: null, text: new Map(), timer: 0 };
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const openTask = (id) => { state.selected = id; renderTasks(); renderHead(); renderStats(); renderDocs(); rebuildFeed(); showView("transcript"); };
+  // Sub-agents a task's agent started, from the hand-offs in its stream (latest run).
+  function subagentsOf(task) {
+    const evs = state.events.filter((e) => e.task === task && e.kind === "tool" && e.tool === "invoke_subagent");
+    if (!evs.length) return [];
+    const run = Math.max(...evs.map((e) => e.run || 0));
+    const seen = new Map();
+    for (const e of evs) {
+      if ((e.run || 0) !== run) continue;
+      const subs = Array.isArray(e.subagents) && e.subagents.length ? e.subagents : [{ name: "", role: "" }];
+      subs.forEach((s, i) => seen.set(`${e.step}#${i}`, { name: String(s.name || ""), part: String(s.role || ""), state: e.state }));
+    }
+    return [...seen.values()];
+  }
+  function needsYou() {
+    return state.tasks.filter((t) => { const a = viz.agents.get(t.id); return a ? holderOf(a).h === "you" : t.status === "failed"; });
+  }
+  function taskList(list, empty) {
+    if (!list.length) return el("p", "line", empty);
+    const ul = el("ul", "q");
+    for (const t of list.slice(0, 6)) {
+      const li = el("li"), b = el("button"); b.type = "button"; b.dataset.task = t.id;
+      b.append(el("span", "t", t.id.split("-")[0]), document.createTextNode(t.title));
+      li.append(b); ul.append(li);
+    }
+    if (list.length > 6) { const li = el("li", "line", `and ${list.length - 6} more`); ul.append(li); }
+    return ul;
+  }
+  function renderTeam() {
+    if (view !== "team") return;
+    const org = $("org"); org.replaceChildren();
+    const tm = state.team;
+    // You
+    const you = el("div", "ocard head you");
+    const nyou = needsYou();
+    const h1 = el("h3"); h1.append(document.createTextNode("You"), el("span", "sub", "owner: you approve the team and decide what Claude cannot"));
+    you.append(h1);
+    const line = el("p", "line"); if (nyou.length) line.append(el("span", "count", `${nyou.length} need${nyou.length === 1 ? "s" : ""} you`)); else line.textContent = "Nothing needs you right now.";
+    you.append(line);
+    if (nyou.length) you.append(taskList(nyou, ""));
+    const t1 = el("div", "tier"); t1.append(you); org.append(t1, el("div", "vline"));
+    // Claude and its review queue
+    const lead = el("div", "ocard head lead");
+    const h2 = el("h3"); h2.append(document.createTextNode("Claude"), el("span", "sub", "technical lead: plans, writes specs, reviews, adds lessons"));
+    lead.append(h2);
+    const queue = state.tasks.filter((t) => t.status === "awaiting_review").sort((a, b) => String(a.updated_at).localeCompare(String(b.updated_at)));
+    lead.append(el("p", "line", queue.length ? `Review queue: ${plural(queue.length, "report")}, oldest first` : "Review queue is empty."));
+    if (queue.length) lead.append(taskList(queue, ""));
+    const t2 = el("div", "tier"); t2.append(lead); org.append(t2);
+    if (!tm) {
+      org.append(el("div", "vline"), el("p", "empty", "No team yet. For a plan of several tasks, Claude reads the project, proposes a small team (roles, models, the files each one owns, a skill file for each role) and asks you before saving it. Small jobs run without one."));
+      renderOthers(org, new Set());
+      $("rolepanel").hidden = true;
+      return;
+    }
+    if (!tm.ok) {
+      const al = el("p", "alert");
+      al.append(el("b", null, "The team was changed outside Arcwright. "), document.createTextNode(`${(tm.problems || []).join("; ")}. Tasks for a role are refused until Claude reads the skill files and saves the team again. If you did not change them, an agent may have.`));
+      org.prepend(al);
+    }
+    org.append(el("div", "vline"));
+    const roles = el("div", "roles");
+    for (const r of tm.roles) roles.append(roleColumn(r, tm));
+    org.append(roles);
+    renderOthers(org, new Set(tm.roles.map((r) => r.id)));
+    renderRolePanel();
+  }
+  function roleColumn(r, tm) {
+    const col = el("div", "rcol");
+    const mine = state.tasks.filter((t) => t.role === r.id);
+    const running = mine.filter((t) => t.status === "running");
+    const card = el("div", `ocard${running.length ? "" : " idle"}`);
+    const h = el("h3"); h.append(document.createTextNode(r.name)); card.append(h);
+    card.append(el("div", "mono", [r.id, r.model].filter(Boolean).join(" · ")));
+    const now = el("div", "now");
+    if (running.length) { now.append(el("span", "ring"), document.createTextNode(`Working on ${running.map((t) => t.title).join(", ")}`)); }
+    else { const last = mine[mine.length - 1]; now.textContent = last ? `Free. Last task: ${last.title} (${statusText(last.status).toLowerCase()})` : "Free. No task yet."; }
+    card.append(now);
+    const done = mine.filter((t) => t.status === "approved").length;
+    card.append(el("p", "line", `${plural(mine.length, "task")}, ${done} approved${r.owns && r.owns.length ? ` · owns ${r.owns.join(", ")}` : ""}`));
+    const sk = el("div", "skills");
+    for (const f of r.skills) {
+      const info = tm.skills[f] || {};
+      const b = el("button", null, info.lessons ? `${f} · ${plural(info.lessons, "lesson")}` : f); b.type = "button"; b.dataset.role = r.id; b.dataset.file = f;
+      b.title = "Show this skill and its history"; sk.append(b);
+    }
+    card.append(sk);
+    const open = el("button", "open", "Skills and history"); open.type = "button"; open.dataset.role = r.id; card.append(open);
+    col.append(card);
+    // Sub-agents: those working now (or in the role's last run), then profiles not used yet.
+    const recent = running[0] || mine[mine.length - 1];
+    const live = recent ? subagentsOf(recent.id) : [];
+    const used = new Set(live.map((s) => norm(s.name)));
+    const subs = el("div", "subs");
+    for (const s of live) {
+      const st = s.state === "ACTIVE" ? "working" : s.state === "DONE" ? "done" : "failed";
+      const c = el("div", `subcard ${st}`);
+      c.append(el("span", "st", st === "working" ? "Working" : st === "done" ? "Done" : "Stopped"), el("b", null, s.name || "Sub-agent"));
+      if (s.part) c.append(document.createTextNode(`: ${s.part}`));
+      subs.append(c);
+    }
+    for (const p of r.subagents || []) {
+      if (used.has(norm(p.name))) continue;
+      const c = el("div", "subcard"); c.append(el("span", "st", "Profile"), el("b", null, p.name), document.createTextNode(`: ${p.skills.join(", ")}`));
+      subs.append(c);
+    }
+    if (subs.childNodes.length) col.append(subs);
+    return col;
+  }
+  // Agents given a role name only (no team role): listed under the chart.
+  function renderOthers(org, roleIds) {
+    const others = [...new Set(state.tasks.filter((t) => !t.role || !roleIds.has(t.role)).map((t) => t.agent || "Agent"))];
+    if (others.length) org.append(el("p", "others", `Agents without a team role: ${others.join(", ")}.`));
+  }
+  const REASON = { lesson: "added a lesson to", save: "rewrote", new: "created", undo: "undid a change to" };
+  async function renderRolePanel() {
+    const p = $("rolepanel"), tm = state.team;
+    const r = tm && team.open ? tm.roles.find((x) => x.id === team.open) : null;
+    if (!r) { p.hidden = true; return; }
+    p.hidden = false; p.replaceChildren();
+    const files = [...new Set([...r.skills, ...(r.subagents || []).flatMap((s) => s.skills)])];
+    if (!files.includes(team.file)) team.file = files[0] || null;
+    const head = el("div", "rph");
+    const h = el("h2", null, r.name); h.id = "rp-title"; h.tabIndex = -1;
+    const x = el("button", "btn x", "Close"); x.type = "button"; x.addEventListener("click", () => { team.open = null; p.hidden = true; });
+    head.append(h, el("span", "mono", r.id), x);
+    const cols = el("div", "cols");
+    const left = el("div"), right = el("div");
+    const tabs = el("div", "ftabs");
+    for (const f of files) { const b = el("button", null, f); b.type = "button"; b.setAttribute("aria-pressed", String(f === team.file)); b.addEventListener("click", () => { team.file = f; renderRolePanel(); }); tabs.append(b); }
+    const pre = el("pre", null, team.file ? (team.text.get(team.file) ?? "Loading…") : "This role has no skill file.");
+    left.append(tabs, pre);
+    right.append(el("h3", null, "History"));
+    const hist = (tm.history || []).filter((c) => files.includes(c.file));
+    if (!hist.length) right.append(el("p", "line", "No changes yet."));
+    else {
+      const ol = el("ol", "hist");
+      for (const c of hist.slice(0, 30)) {
+        const li = el("li", c.actor === "claude" ? "claude" : "user");
+        const who = c.actor === "claude" ? "Claude" : "You";
+        li.append(el("span", "w", `${new Date(c.ts).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}${c.task ? ` · task ${c.task}` : ""}`));
+        li.append(document.createTextNode(`${who} ${REASON[c.reason] || "changed"} ${c.file}`));
+        if (c.line) li.append(el("div", null, c.line.replace(/^- [^:]*: /, "")));
+        if (c.undoable) {
+          const u = el("button", null, "Undo"); u.type = "button";
+          u.addEventListener("click", () => undoChange(c));
+          li.append(document.createElement("br"), u);
+        }
+        ol.append(li);
+      }
+      right.append(ol);
+    }
+    cols.append(left, right);
+    p.append(head, cols);
+    if (team.file && !team.text.has(team.file)) {
+      const f = team.file;
+      try { const { text } = await api(`/api/team/skill?${q()}&path=${encodeURIComponent(f)}`); team.text.set(f, text); }
+      catch (e) { team.text.set(f, `Could not read it: ${e.message}`); }
+      if (team.file === f) pre.textContent = team.text.get(f);
+    }
+  }
+  async function undoChange(c) {
+    if (!confirm(`Put ${c.file} back as it was before this change? The role's next tasks use the older text.`)) return;
+    try {
+      await api(`/api/team/undo?${q()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ change: c.change }) });
+      team.text.delete(c.file);
+    } catch (e) { alert(e.message); }
+  }
+  $("org").addEventListener("click", (e) => {
+    const t = e.target.closest("button[data-task]"); if (t) { openTask(t.dataset.task); return; }
+    const b = e.target.closest("button[data-role]"); if (!b) return;
+    team.open = b.dataset.role; if (b.dataset.file) team.file = b.dataset.file;
+    renderRolePanel().then(() => { $("rp-title") && $("rp-title").focus(); $("rolepanel").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  });
+  // Live: redraw at most a few times a second while the team view is open.
+  function teamSoon() { if (view !== "team" || team.timer) return; team.timer = setTimeout(() => { team.timer = 0; renderTeam(); }, 300); }
+
   $("map-replay").addEventListener("click", vizReplay);
   document.querySelector(".speed").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -2918,6 +3187,7 @@
   loadUpdate();
   if (params.get("view") === "map") vizShow(true);
   if (params.get("view") === "plan") showView("plan");
+  if (params.get("view") === "team") showView("team");
   bootProjects();
 })();
 </script>

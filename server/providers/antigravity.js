@@ -52,7 +52,12 @@ function streamToTimeline(e) {
     }
     // A hand-off to a sub-agent comes as its own step type; it is shown and counted like a tool.
     if (s.step_type === 'tool' || s.step_type === 'subagent') {
-      return { kind: 'tool', ...base, tool: s.tool_name || s.tool_info?.name || (s.step_type === 'subagent' ? 'invoke_subagent' : undefined), params: trimParams(s.tool_info?.parameters) };
+      // Which sub-agents it started (their profile name and the part they got), for the
+      // console's org chart; their prompts are left out.
+      const subs = s.step_type === 'subagent' && Array.isArray(s.subagent_info?.subagents)
+        ? s.subagent_info.subagents.slice(0, 8).map((x) => ({ name: String(x?.type_name || '').slice(0, 60), role: String(x?.role || '').slice(0, 80) }))
+        : undefined;
+      return { kind: 'tool', ...base, tool: s.tool_name || s.tool_info?.name || (s.step_type === 'subagent' ? 'invoke_subagent' : undefined), params: trimParams(s.tool_info?.parameters), subagents: subs };
     }
     return { kind: 'step', ...base, step_type: s.step_type };
   }

@@ -1,6 +1,6 @@
 {
   "name": "arcwright",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Claude plans, routes and reviews; a team of AI agents writes the code: Google Antigravity or any local model (Ollama, LM Studio, vLLM...). Live console with an interactive map, model control and a hardened sandbox.",
   "keywords": ["mcp", "claude-code", "multi-agent", "ai-agents", "local-llm", "ollama", "antigravity", "code-review", "agent-orchestration"],
   "author": "Saifi-DEV-Ux",

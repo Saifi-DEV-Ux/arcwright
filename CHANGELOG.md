@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.8.0 (2026-12-08)
+
+- **A team for the project**: for a plan of several tasks, Claude reads the project and proposes a small team sized to it (at most 6 roles). Each role has a name, a default model, the files it owns and a short skill file with the project's conventions for that role; Antigravity roles can have sub-agent profiles with their own skills. The user approves the team, Claude saves it with the new `arcwright_team` tool in `.bridge/team/`, and dispatches with `role` instead of `agent`.
+- A task for a role gets the role's name and default model (Claude's `model` still wins), and its agent reads the role's skills from `.bridge/tasks/<task>.role.md`, written at the start of every fresh conversation. Antigravity agents put a sub-agent's profile in its SystemPrompt. Local agents may read their own role file.
+- The team file is signed with the user's key and records a hash of every skill file. A team changed outside Arcwright (an agent could do it to steer later agents) is refused for new tasks and takeovers until Claude checks the files and saves the team again; follow-ups in the same conversation are not affected.
+- Skill: how to staff a project (sizing rules, role skills, outside skills read in full and rewritten, never their scripts), when to skip the team, and what to do when it was changed outside Arcwright.
+- **Lessons from reviews**: `arcwright_review` takes a `lesson` for a role's task, one line added under "Lessons" in the role's skill and read by its next task. The team stays signed; a role holds at most 15 lessons. Refused for tasks without a role, and when the user turns lessons off (new "Lessons from reviews" setting in the console).
+- **Skill history and undo**: every skill change (team saved, lesson added, undo) is a signed timeline event with the text it replaced. The console can put a skill back as it was before a change, only when the file was not changed again since.
+- **Team tab in the console**: an org chart with you and the tasks that need you, Claude and its review queue, then each role with its current task, counts, skills, lessons and sub-agents (its profiles, and those its agent started, live). A role opens its skill files and their history, with Undo. The transcript notes when Claude staffs the project, adds a lesson or a skill changes.
+- **Blocked terminal commands no longer cut a task short**: without the user's leave, Antigravity refuses every command, and a refused command ends the agent's turn at once, with no report. Agents were still told to run the acceptance checks, so they tried `npm test` and stopped half done. When commands are blocked, the agent (and its sub-agents) is now told not to run any, to check its work by reading the files, and to list the commands to run in its report. The result and the console now say the agent may have stopped at a blocked command, and how to allow commands.
+- Antigravity hand-offs to sub-agents now carry each sub-agent's name and part (not its prompt) in the timeline.
+- Tests: saving needs the user's approval, bad roles and unsafe skill names refused, a role's name, model, skills and profiles reach the agent, changed skills or team files are refused until saved again, lessons (added, signed, limited, refused without a role or when off), undo (only the latest change, never a new file), the console's team state, skill text and undo route, and sub-agent names in the timeline.
+
 ## 2.7.0 (2026-12-08)
 
 Large tasks split among sub-agents that work at the same time.
