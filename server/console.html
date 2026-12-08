@@ -209,9 +209,13 @@
   .ocard ul.q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .ocard ul.q .t { color: var(--text-3); margin-right: 6px; font-family: var(--mono); font-size: 11.5px; }
   .ocard.you .count { color: var(--warn); font-weight: 600; }
-  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; border-top: 1px solid var(--edge); padding-top: 22px; position: relative; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; padding-top: 22px; position: relative; }
   .rcol { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .rcol::before { content: ""; position: absolute; top: -22px; left: 50%; width: 1px; height: 22px; background: var(--edge); }
+  /* The bar joining the roles runs from the first role's line to the last one's. */
+  .rcol::after { content: ""; position: absolute; top: -22px; left: -9px; right: -9px; height: 1px; background: var(--edge); }
+  .rcol:first-child::after { left: 50%; }
+  .rcol:last-child::after { right: 50%; }
   .rcol .ocard { box-shadow: inset 3px 0 0 var(--agy); }
   .rcol .ocard.idle { box-shadow: inset 3px 0 0 var(--line-strong); }
   .rcol .now { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--text-2); }
@@ -223,11 +227,11 @@
   .subs { display: grid; gap: 6px; margin: 0 0 0 18px; padding: 10px 0 0 14px; border-left: 1px dashed var(--edge); }
   .subcard { border: 1px dashed var(--line-strong); border-radius: 6px; padding: 6px 9px; font-size: 12px; color: var(--text-2); }
   .subcard b { color: var(--text); font-weight: 600; }
-  .subcard .st { float: right; font-size: 11px; color: var(--text-3); }
+  .subcard .sst { float: right; margin-left: 8px; font-size: 11px; color: var(--text-3); }
   .subcard.working { border-style: solid; border-color: color-mix(in srgb, var(--agy) 60%, transparent); }
-  .subcard.working .st { color: var(--agy); }
-  .subcard.done .st { color: var(--ok); }
-  .subcard.failed .st { color: var(--bad); }
+  .subcard.working .sst { color: var(--agy); }
+  .subcard.done .sst { color: var(--ok); }
+  .subcard.failed .sst { color: var(--bad); }
   .others { margin-top: 26px; color: var(--text-3); font-size: 12.5px; }
   .rolepanel { max-width: 1120px; margin: 26px auto 0; border-top: 1px solid var(--line); padding-top: 18px; }
   .rolepanel[hidden] { display: none; }
@@ -839,9 +843,14 @@
     [/define_subagent/, "split", "Set up a sub-agent", "Setting up a sub-agent", false],
     [/subagent/, "split", "Handed work to a sub-agent", "Handing work to a sub-agent", false],
     [/permission/, "shield", "Asked permission", "Asking permission", false],
+    [/^(update_steps|task_boundary|update_plan|todo)/, "dot", "Updated its plan", "Updating its plan", false],
   ];
+  // A tool with no entry above reads as "Used <its name in words>", never its raw id.
+  const toolWords = (name) => String(name || "").replace(/[_-]+/g, " ").trim();
   function describe(name, params, live) {
-    const hit = TOOLS.find(([re]) => re.test(name || "")) || [null, "dot", name || "Worked", name || "Working", false];
+    const words = toolWords(name);
+    const hit = TOOLS.find(([re]) => re.test(name || ""))
+      || [null, "dot", words ? `Used ${words}` : "Worked", words ? `Using ${words}` : "Working", false];
     const p = params || {};
     const raw = p.Path || p.AbsolutePath || p.TargetFile || p.File || p.FilePath || p.CommandLine || p.Command
       || p.Query || p.SearchPath || p.DirectoryPath || p.Url || p.SearchDirectory || p.Pattern || p.Name || "";
@@ -2967,16 +2976,20 @@
   const team = { open: null, file: null, text: new Map(), timer: 0 };
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const openTask = (id) => { state.selected = id; renderTasks(); renderHead(); renderStats(); renderDocs(); rebuildFeed(); showView("transcript"); };
-  // Sub-agents a task's agent started, from the hand-offs in its stream (latest run).
-  function subagentsOf(task) {
-    const evs = state.events.filter((e) => e.task === task && e.kind === "tool" && e.tool === "invoke_subagent");
+  // Sub-agents a task's agent started, from the hand-offs in its stream (latest run). A
+  // hand-off step ends as soon as the sub-agent starts, so a sub-agent counts as working
+  // while its task runs, and as done (or stopped) once the run is over.
+  function subagentsOf(t) {
+    const evs = state.events.filter((e) => e.task === t.id && e.kind === "tool" && e.tool === "invoke_subagent");
     if (!evs.length) return [];
     const run = Math.max(...evs.map((e) => e.run || 0));
+    const over = t.status === "running" ? null : (["failed", "cancelled"].includes(t.status) ? "failed" : "done");
     const seen = new Map();
     for (const e of evs) {
       if ((e.run || 0) !== run) continue;
       const subs = Array.isArray(e.subagents) && e.subagents.length ? e.subagents : [{ name: "", role: "" }];
-      subs.forEach((s, i) => seen.set(`${e.step}#${i}`, { name: String(s.name || ""), part: String(s.role || ""), state: e.state }));
+      const st = e.state === "ERROR" || e.state === "FAILED" ? "failed" : (over || "working");
+      subs.forEach((s, i) => seen.set(`${e.step}#${i}`, { name: String(s.name || ""), part: String(s.role || ""), st }));
     }
     return [...seen.values()];
   }
@@ -3057,19 +3070,19 @@
     col.append(card);
     // Sub-agents: those working now (or in the role's last run), then profiles not used yet.
     const recent = running[0] || mine[mine.length - 1];
-    const live = recent ? subagentsOf(recent.id) : [];
+    const live = recent ? subagentsOf(recent) : [];
     const used = new Set(live.map((s) => norm(s.name)));
     const subs = el("div", "subs");
     for (const s of live) {
-      const st = s.state === "ACTIVE" ? "working" : s.state === "DONE" ? "done" : "failed";
+      const st = s.st;
       const c = el("div", `subcard ${st}`);
-      c.append(el("span", "st", st === "working" ? "Working" : st === "done" ? "Done" : "Stopped"), el("b", null, s.name || "Sub-agent"));
-      if (s.part) c.append(document.createTextNode(`: ${s.part}`));
+      c.append(el("span", "sst", st === "working" ? "Working" : st === "done" ? "Done" : "Stopped"), el("b", null, s.name || "Sub-agent"));
+      if (s.part && norm(s.part) !== norm(s.name)) c.append(document.createTextNode(`: ${s.part}`));
       subs.append(c);
     }
     for (const p of r.subagents || []) {
       if (used.has(norm(p.name))) continue;
-      const c = el("div", "subcard"); c.append(el("span", "st", "Profile"), el("b", null, p.name), document.createTextNode(`: ${p.skills.join(", ")}`));
+      const c = el("div", "subcard"); c.append(el("span", "sst", "Profile"), el("b", null, p.name), document.createTextNode(`: ${p.skills.join(", ")}`));
       subs.append(c);
     }
     if (subs.childNodes.length) col.append(subs);
